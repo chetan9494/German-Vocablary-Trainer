@@ -31,6 +31,15 @@ TEXT_COLOR = "#2C3E50"
 
 DATA_FILE = "vocab_data.json"
 LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
+SCREENS = {
+    "TitleScreen",
+    "LevelScreen",
+    "ChapterScreen",
+    "LevelMenuScreen",
+    "PracticeScreen",
+    "VocabListScreen",
+    "AddVocabScreen",
+}
 
 # --- Custom CSS (Zero Gap Between Rows + All Features Intact) ---
 
@@ -47,7 +56,6 @@ CUSTOM_CSS = (
     "box-shadow: 0 6px 18px rgba(44, 62, 80, 0.07); }}"
     ".corner-decor { display: flex; justify-content: space-between; align-items: center; "
     "font-size: 1.15rem; opacity: 0.85; margin-bottom: 0.2rem; user-select: none; }"
-    # Remove Streamlit's default vertical gap between elements & columns
     "[data-testid='stVerticalBlock'] { gap: 0.15rem !important; }"
     "[data-testid='stHorizontalBlock'] { "
     f"background-color: {CARD_BG}; border: 1px solid #D1CFC7; border-radius: 5px; "
@@ -223,7 +231,7 @@ def generate_chapter_pdf(level, chapter, word_list):
     buf.seek(0)
     return buf.read()
 
-# --- Session State Navigation ---
+# --- Session State & URL Query Sync (Browser Back Support) ---
 
 if "vocab_data" not in st.session_state:
     st.session_state.vocab_data = load_vocab()
@@ -233,6 +241,8 @@ if "selected_level" not in st.session_state:
     st.session_state.selected_level = "A1"
 if "selected_chapter" not in st.session_state:
     st.session_state.selected_chapter = None
+if "current_page" not in st.session_state:
+    st.session_state.current_page = 0
 if "active_audio" not in st.session_state:
     st.session_state.active_audio = None
 if "active_mic_idx" not in st.session_state:
@@ -241,15 +251,75 @@ if "active_mic_idx" not in st.session_state:
 vocab_data = st.session_state.vocab_data
 
 
-def go_to(screen_name, level=None, chapter=None):
+def sync_url_params():
+    params = {"screen": st.session_state.screen}
+    if st.session_state.screen != "TitleScreen":
+        params["level"] = st.session_state.selected_level
+    if st.session_state.screen in {"LevelMenuScreen", "PracticeScreen", "VocabListScreen", "AddVocabScreen"} and st.session_state.selected_chapter:
+        params["chapter"] = st.session_state.selected_chapter
+    if st.session_state.screen == "PracticeScreen":
+        params["page"] = str(st.session_state.current_page)
+    st.query_params.clear()
+    for k, v in params.items():
+        st.query_params[k] = v
+
+
+def read_url_params():
+    qp = st.query_params
+    qp_screen = qp.get("screen")
+    qp_level = qp.get("level")
+    qp_chapter = qp.get("chapter")
+    qp_page = qp.get("page")
+
+    if qp_screen in SCREENS:
+        if qp_level in LEVELS:
+            st.session_state.selected_level = qp_level
+        if qp_chapter and qp_chapter in vocab_data.get(st.session_state.selected_level, {}):
+            st.session_state.selected_chapter = qp_chapter
+        elif qp_screen in {"LevelMenuScreen", "PracticeScreen", "VocabListScreen", "AddVocabScreen"}:
+            chapters_avail = list(vocab_data.get(st.session_state.selected_level, {}).keys())
+            st.session_state.selected_chapter = chapters_avail[0] if chapters_avail else None
+            if not st.session_state.selected_chapter:
+                qp_screen = "ChapterScreen"
+
+        if qp_page and qp_page.isdigit():
+            st.session_state.current_page = max(0, int(qp_page))
+
+        st.session_state.screen = qp_screen
+
+
+# Sync browser URL changes (when user clicks browser Back / Forward) into session_state
+_qp_screen = st.query_params.get("screen")
+_qp_level = st.query_params.get("level")
+_qp_chapter = st.query_params.get("chapter")
+_qp_page = st.query_params.get("page")
+
+if _qp_screen in SCREENS and (
+    _qp_screen != st.session_state.screen
+    or (_qp_level in LEVELS and _qp_level != st.session_state.selected_level)
+    or (_qp_chapter is not None and _qp_chapter != st.session_state.selected_chapter)
+    or (_qp_page is not None and _qp_page.isdigit() and int(_qp_page) != st.session_state.current_page)
+):
+    read_url_params()
+    st.session_state.active_audio = None
+    st.session_state.active_mic_idx = None
+else:
+    sync_url_params()
+
+
+def go_to(screen_name, level=None, chapter=None, page=None):
     st.session_state.screen = screen_name
     if level is not None:
         st.session_state.selected_level = level
     if chapter is not None:
         st.session_state.selected_chapter = chapter
+    if page is not None:
+        st.session_state.current_page = page
+    elif screen_name != "PracticeScreen":
+        st.session_state.current_page = 0
     st.session_state.active_audio = None
     st.session_state.active_mic_idx = None
-    st.session_state.current_page = 0
+    sync_url_params()
 
 
 st.markdown(
@@ -421,12 +491,11 @@ elif screen == "PracticeScreen":
     chap = st.session_state.selected_chapter
     words = vocab_data.get(lvl, {}).get(chap, [])
 
-    if "current_page" not in st.session_state:
-        st.session_state.current_page = 0
-
     PAGE_SIZE = 25
     total_items = len(words)
     total_pages = (total_items + PAGE_SIZE - 1) // PAGE_SIZE if total_items > 0 else 1
+    if st.session_state.current_page >= total_pages:
+        st.session_state.current_page = 0
 
     top_l, top_r = st.columns([4, 1.2])
     with top_l:
@@ -481,7 +550,6 @@ elif screen == "PracticeScreen":
         if input_key not in st.session_state:
             st.session_state[input_key] = ""
 
-        # Direct st.columns without wrapper empty markdown divs (eliminates the white gap)
         c_eng, c_inp, c_stat, c_eye, c_lip, c_mic = st.columns([2.3, 3.1, 0.4, 0.55, 0.55, 0.55])
 
         with c_eng:
@@ -566,7 +634,6 @@ elif screen == "PracticeScreen":
             unsafe_allow_html=True,
         )
 
-    # Numeric Page Tabs
     if total_pages > 1:
         st.markdown("---")
         page_tabs = [f"Page {i+1}" for i in range(total_pages)]
@@ -579,7 +646,7 @@ elif screen == "PracticeScreen":
         )
         new_page_idx = int(selected_tab.split(" ")[1]) - 1
         if new_page_idx != st.session_state.current_page:
-            st.session_state.current_page = new_page_idx
+            go_to("PracticeScreen", page=new_page_idx)
             st.rerun()
 
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
