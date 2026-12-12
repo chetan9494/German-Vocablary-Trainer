@@ -823,7 +823,342 @@
             }
         ]
     },
-    "A2": {},
+    "A2": {
+        "CH-1  Und was machst du?": [
+            {
+                "english": "So",
+                "german": "Auch."
+            },
+            {
+                "english": "Also",
+                "german": "Außerdem."
+            },
+            {
+                "english": "Training, education",
+                "german": "Die Ausbildung."
+            },
+            {
+                "english": "Bank clerk (female)",
+                "german": "Die Bankkauffrau."
+            },
+            {
+                "english": "Bank clerk (male)",
+                "german": "Der Bankkaufmann."
+            },
+            {
+                "english": "Fluently",
+                "german": "Fließend."
+            },
+            {
+                "english": "To be born",
+                "german": "Geboren."
+            },
+            {
+                "english": "Divorced",
+                "german": "Geschieden."
+            },
+            {
+                "english": "Countryside",
+                "german": "Das Land."
+            },
+            {
+                "english": "To lie",
+                "german": "Liegen."
+            },
+            {
+                "english": "Horse",
+                "german": "Das Pferd."
+            },
+            {
+                "english": "Horseback riding",
+                "german": "Reiten."
+            },
+            {
+                "english": "To renovate",
+                "german": "Renovieren."
+            },
+            {
+                "english": "Pensioner (male)",
+                "german": "Der Rentner."
+            },
+            {
+                "english": "Pensioner (female)",
+                "german": "Die Rentnerin."
+            },
+            {
+                "english": "To see",
+                "german": "Sehen."
+            },
+            {
+                "english": "City centre",
+                "german": "Das Stadtzentrum."
+            },
+            {
+                "english": "To sign up",
+                "german": "Anmelden."
+            },
+            {
+                "english": "Work",
+                "german": "Die Arbeit."
+            },
+            {
+                "english": "Optician (male)",
+                "german": "Der Augenoptiker."
+            },
+            {
+                "english": "Optician (female)",
+                "german": "Die Augenoptikerin."
+            },
+            {
+                "english": "To finish",
+                "german": "Beenden."
+            },
+            {
+                "english": "Biology",
+                "german": "Biologie."
+            },
+            {
+                "english": "To marry",
+                "german": "Heiraten."
+            },
+            {
+                "english": "Wedding",
+                "german": "Die Hochzeit."
+            },
+            {
+                "english": "Mathematics",
+                "german": "Mathematik."
+            },
+            {
+                "english": "To rent",
+                "german": "Mieten."
+            },
+            {
+                "english": "Grade",
+                "german": "Die Note."
+            },
+            {
+                "english": "To organise",
+                "german": "Organisieren."
+            },
+            {
+                "english": "Romantic",
+                "german": "Romantisch."
+            },
+            {
+                "english": "Exciting",
+                "german": "Spannend."
+            },
+            {
+                "english": "To participate",
+                "german": "Teilnehmen."
+            },
+            {
+                "english": "Club",
+                "german": "Der Verein."
+            },
+            {
+                "english": "To continue searching",
+                "german": "Weitersuchen."
+            },
+            {
+                "english": "To live together",
+                "german": "Zusammenleben."
+            },
+            {
+                "english": "Genitive",
+                "german": "Der Genitiv."
+            },
+            {
+                "english": "To finish, complete",
+                "german": "Abschließen."
+            },
+            {
+                "english": "From ... to",
+                "german": "Von ... nach."
+            },
+            {
+                "english": "Flu",
+                "german": "Die Grippe."
+            },
+            {
+                "english": "Overtime",
+                "german": "Die Überstunde."
+            },
+            {
+                "english": "Something",
+                "german": "Was."
+            },
+            {
+                "english": "Because",
+                "german": "Weil."
+            },
+            {
+                "english": "To justify",
+                "german": "Begründen."
+            },
+            {
+                "english": "Main clause",
+                "german": "Der Hauptsatz."
+            },
+            {
+                "english": "Subordinate clause",
+                "german": "Der Nebensatz."
+            },
+            {
+                "english": "To cancel",
+                "german": "Absagen."
+            },
+            {
+                "english": "To agree",
+                "german": "Einverstanden sein."
+            },
+            {
+                "english": "To suggest",
+                "german": "Vorschlagen."
+            },
+            {
+                "english": "To accept",
+                "german": "Zusagen."
+            },
+            {
+                "english": "To change",
+                "german": "Ändern."
+            },
+            {
+                "english": "Flea market",
+                "german": "Der Flohmarkt."
+            },
+            {
+                "english": "Together",
+                "german": "Gemeinsam."
+            },
+            {
+                "english": "Place",
+                "german": "Der Platz."
+            },
+            {
+                "english": "Fear",
+                "german": "Die Angst."
+            },
+            {
+                "english": "To be off",
+                "german": "Aus sein."
+            },
+            {
+                "english": "To choose",
+                "german": "Auswählen."
+            },
+            {
+                "english": "Here, instead",
+                "german": "Dafür."
+            },
+            {
+                "english": "Entrance",
+                "german": "Der Eingang."
+            },
+            {
+                "english": "Here, to welcome",
+                "german": "Empfangen."
+            },
+            {
+                "english": "Almost",
+                "german": "Fast."
+            },
+            {
+                "english": "To feel",
+                "german": "Fühlen."
+            },
+            {
+                "english": "Mobile phone",
+                "german": "Das Handy."
+            },
+            {
+                "english": "To inform",
+                "german": "Informieren."
+            },
+            {
+                "english": "Reservation",
+                "german": "Die Reservierung."
+            },
+            {
+                "english": "To call",
+                "german": "Rufen."
+            },
+            {
+                "english": "Sense",
+                "german": "Der Sinn."
+            },
+            {
+                "english": "At the latest",
+                "german": "Spätestens."
+            },
+            {
+                "english": "WC, water closet",
+                "german": "Das WC."
+            },
+            {
+                "english": "To help further",
+                "german": "Weiterhelfen."
+            },
+            {
+                "english": "Cigarette",
+                "german": "Die Zigarette."
+            },
+            {
+                "english": "Stay",
+                "german": "Der Aufenthalt."
+            },
+            {
+                "english": "Following",
+                "german": "Folgend."
+            },
+            {
+                "english": "Learning experience",
+                "german": "Die Lernerfahrung."
+            },
+            {
+                "english": "Item",
+                "german": "Der Gegenstand."
+            },
+            {
+                "english": "From ... to",
+                "german": "Von ... zu."
+            },
+            {
+                "english": "To listen",
+                "german": "Zuhören."
+            },
+            {
+                "english": "Bitter",
+                "german": "Bitter."
+            },
+            {
+                "english": "Salty",
+                "german": "Salzig."
+            },
+            {
+                "english": "Sour",
+                "german": "Sauer."
+            },
+            {
+                "english": "Spicy",
+                "german": "Scharf."
+            },
+            {
+                "english": "To follow",
+                "german": "Folgen."
+            },
+            {
+                "english": "All the way",
+                "german": "Ganz."
+            },
+            {
+                "english": "Conjugated",
+                "german": "Konjugiert."
+            }
+        ]
+    },
     "B1": {},
     "B2": {},
     "C1": {},
