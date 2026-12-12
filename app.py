@@ -1,3 +1,4 @@
+import difflib
 import io
 import json
 import os
@@ -20,7 +21,7 @@ LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
 CUSTOM_CSS = """
 <style>
 .stApp { background-color: #EDE8DC; margin: 0; padding: 0; }
-.block-container { max-width: 1200px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
+.block-container { max-width: 1200px !important; padding-top: 5px !important; padding-bottom: 5px !important; }
 
 /* Remove default row and column padding */
 [data-testid='column'] { padding: 0px !important; gap: 0px !important; }
@@ -32,39 +33,39 @@ CUSTOM_CSS = """
     background: #FFFFFF;
     border: 1px solid #D1CFC7 !important;
     border-radius: 4px !important;
-    padding: 2px 6px !important;
+    padding: 1px 6px !important;
     margin-bottom: 1px !important;
-    min-height: 28px !important;
+    min-height: 24px !important;
 }
 
 .stTextInput { margin: 0px !important; padding: 0px !important; }
-.stTextInput > div { min-height: 22px !important; margin: 0px !important; padding: 0px !important; }
+.stTextInput > div { min-height: 20px !important; margin: 0px !important; padding: 0px !important; }
 .stTextInput > div > div > input {
-    padding: 2px 6px !important;
-    font-size: 0.9rem !important;
-    height: 24px !important;
+    padding: 1px 6px !important;
+    font-size: 0.85rem !important;
+    height: 22px !important;
     margin: 0px !important;
     border-radius: 3px !important;
 }
 
 .eng-word-label {
-    font-size: 0.9rem !important;
+    font-size: 0.85rem !important;
     font-weight: 700;
     color: #2C3E50;
     margin: 0px !important;
     padding: 0px !important;
-    line-height: 1.2 !important;
+    line-height: 1.1 !important;
 }
 
 .stButton > button {
     padding: 1px 4px !important;
     font-size: 0.75rem !important;
-    height: 22px !important;
-    margin: 0px 2px !important;
+    height: 20px !important;
+    margin: 0px 1px !important;
     border-radius: 3px !important;
 }
 
-[data-testid='stMetricValue'] { font-size: 1.2rem !important; }
+[data-testid='stMetricValue'] { font-size: 1.1rem !important; }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -146,14 +147,14 @@ def go_to(screen_name, level=None, chapter=None):
 
 # --- Screen Navigation ---
 if st.session_state.screen == "TitleScreen":
-    st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
-    st.markdown("<h1 style='text-align:center;'>German Vocabulary Practice</h1>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+    st.markdown("<h2 style='text-align:center;'>German Vocabulary Practice</h2>", unsafe_allow_html=True)
     if st.button("START PRACTICE", type="primary", use_container_width=True):
         go_to("LevelScreen")
         st.rerun()
 
 elif st.session_state.screen == "LevelScreen":
-    st.markdown("<h2 style='text-align:center;'>Select a Level</h2>", unsafe_allow_html=True)
+    st.markdown("<h3 style='text-align:center;'>Select a Level</h3>", unsafe_allow_html=True)
     for lvl in LEVELS:
         if st.button(f"{lvl}", key=f"lvl_{lvl}", use_container_width=True):
             go_to("ChapterScreen", level=lvl)
@@ -164,7 +165,7 @@ elif st.session_state.screen == "LevelScreen":
 
 elif st.session_state.screen == "ChapterScreen":
     lvl = st.session_state.selected_level
-    st.markdown(f"<h2 style='text-align:center;'>Chapters: {lvl}</h2>", unsafe_allow_html=True)
+    st.markdown(f"<h3 style='text-align:center;'>Chapters: {lvl}</h3>", unsafe_allow_html=True)
     chapters = list(st.session_state.vocab_data.get(lvl, {}).keys())
     for chap in chapters:
         if st.button(f"📖 {chap}", key=f"chap_{chap}", use_container_width=True):
@@ -186,7 +187,7 @@ elif st.session_state.screen == "PracticeScreen":
 
     c_top_l, c_top_r = st.columns([4, 1])
     with c_top_l:
-        st.markdown(f"<h3>🎯 Interactive Practice — {lvl}: {chap}</h3>", unsafe_allow_html=True)
+        st.markdown(f"<h4>🎯 Interactive Practice — {lvl}: {chap}</h4>", unsafe_allow_html=True)
     with c_top_r:
         if st.button("⬅ Back", use_container_width=True):
             go_to("ChapterScreen")
