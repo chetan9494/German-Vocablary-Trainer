@@ -1,4 +1,4 @@
-import difflib import io import json import os import re import streamlit as st from gtts import gTTS from reportlab.lib.pagesizes import A4 from reportlab.lib.styles import getSampleStyleSheet from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+```python import difflib import io import json import os import re import streamlit as st from gtts import gTTS from reportlab.lib.pagesizes import A4 from reportlab.lib.styles import getSampleStyleSheet from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 st.set_page_config( page_title="German Practice", page_icon="🇩🇪", layout="wide", initial_sidebar_state="collapsed", )
 
@@ -47,3 +47,5 @@ elif screen == "VocabListScreen": lvl = st.session_state.selected_level chap = s
 elif screen == "AddVocabScreen": lvl = st.session_state.selected_level chap = st.session_state.selected_chapter
 
 st.markdown( r'<div class="corner-decor" style="margin-top:1.5rem;"><span>📘 📙</span><span>Study Mode</span><span>📗 📕</span></div>', unsafe_allow_html=True, )
+
+```
