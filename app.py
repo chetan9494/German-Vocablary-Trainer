@@ -3,7 +3,9 @@ import io
 import json
 import os
 import re
+import urllib.parse
 import streamlit as st
+import streamlit.components.v1 as components
 from gtts import gTTS
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
@@ -85,6 +87,74 @@ CUSTOM_CSS = (
     "</style>"
 )
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+
+# --- Auto-Stop Web Speech API HTML Component ---
+
+
+def auto_stop_mic_component(idx, actual_idx):
+    return components.html(
+        f"""
+        <button id="btn-{idx}" style="
+            background-color: {PRIMARY_COLOR};
+            color: white; border: none; padding: 4px 8px;
+            border-radius: 5px; cursor: pointer; font-family: sans-serif; font-size: 13px;
+            width: 100%; height: 28px; font-weight: 600;
+        ">🎙️ Speak (Auto)</button>
+        <script>
+        const btn = document.getElementById('btn-{idx}');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {{
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'de-DE';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {{
+                btn.innerText = "🔴 Listening...";
+                btn.style.backgroundColor = "#E74C3C";
+            }};
+
+            recognition.onresult = (event) => {{
+                const transcript = event.results[0][0].transcript;
+                btn.innerText = "Processing...";
+                btn.style.background = "#2ECC71";
+
+                const url = new URL(window.location.href);
+                url.searchParams.set('spoken_word', encodeURIComponent(transcript));
+                url.searchParams.set('spoken_idx', '{actual_idx}');
+                window.history.pushState({{}}, '', url);
+                window.location.reload();
+            }};
+
+            recognition.onerror = () => {{
+                btn.innerText = "Error. Click again.";
+                setTimeout(() => {{
+                    btn.innerText = "🎙️ Speak (Auto)";
+                    btn.style.background = "{PRIMARY_COLOR}";
+                }}, 2000);
+            }};
+
+            recognition.onend = () => {{
+                btn.innerText = "🎙️ Speak (Auto)";
+                btn.style.background = "{PRIMARY_COLOR}";
+            }};
+
+            btn.onclick = () => {{
+                try {{
+                    recognition.start();
+                }} catch(err) {{
+                    console.log("Recognition busy or not allowed");
+                }}
+            }};
+        }} else {{
+            btn.innerText = "Not Supported";
+        }}
+        </script>
+        """,
+        height=32,
+        key=f"auto_mic_{idx}",
+    )
+
 
 # --- Data Persistence ---
 
@@ -251,10 +321,6 @@ def set_active_audio(label, text):
         st.session_state.active_audio = (str(label).strip(), str(text).strip())
 
 
-def toggle_mic(idx):
-    st.session_state.active_mic_idx = None if st.session_state.active_mic_idx == idx else idx
-
-
 # --- Session State & URL Query Sync (Auto-Refresh on Browser Back/Forward) ---
 
 if "vocab_data" not in st.session_state:
@@ -269,17 +335,32 @@ if "current_page" not in st.session_state:
     st.session_state.current_page = 0
 if "active_audio" not in st.session_state:
     st.session_state.active_audio = None
-if "active_mic_idx" not in st.session_state:
-    st.session_state.active_mic_idx = None
 
 vocab_data = st.session_state.vocab_data
+
+# --- Check for Voice Input from Query Params ---
+spoken_word_param = st.query_params.get("spoken_word")
+spoken_idx_param = st.query_params.get("spoken_idx")
+
+if spoken_word_param and spoken_idx_param:
+    decoded_word = urllib.parse.unquote(spoken_word_param).strip()
+    try:
+        parsed_idx = int(spoken_idx_param)
+        st.session_state["pending_spoken_word"] = (parsed_idx, decoded_word)
+    except ValueError:
+        pass
+    st.query_params.clear()
+    st.rerun()
 
 
 def sync_url_params():
     params = {"screen": st.session_state.screen}
     if st.session_state.screen != "TitleScreen":
         params["level"] = st.session_state.selected_level
-    if st.session_state.screen in {"LevelMenuScreen", "PracticeScreen", "VocabListScreen", "AddVocabScreen"} and st.session_state.selected_chapter:
+    if (
+        st.session_state.screen in {"LevelMenuScreen", "PracticeScreen", "VocabListScreen", "AddVocabScreen"}
+        and st.session_state.selected_chapter
+    ):
         params["chapter"] = st.session_state.selected_chapter
     if st.session_state.screen == "PracticeScreen":
         params["page"] = str(st.session_state.current_page)
@@ -327,7 +408,6 @@ if _qp_screen in SCREENS and (
 ):
     read_url_params()
     st.session_state.active_audio = None
-    st.session_state.active_mic_idx = None
     sync_url_params()
     st.rerun()
 else:
@@ -345,7 +425,6 @@ def go_to(screen_name, level=None, chapter=None, page=None):
     elif screen_name != "PracticeScreen":
         st.session_state.current_page = 0
     st.session_state.active_audio = None
-    st.session_state.active_mic_idx = None
     sync_url_params()
 
 
@@ -510,7 +589,7 @@ elif screen == "LevelMenuScreen":
             st.rerun()
 
 # ==============================================================================
-# SCREEN 5: PracticeScreen (Zero-Gap Compact Rows + Safe Callbacks + Auto-Stop Mic)
+# SCREEN 5: PracticeScreen (Auto-Stop Mic + Instant Evaluation)
 # ==============================================================================
 
 elif screen == "PracticeScreen":
@@ -529,7 +608,7 @@ elif screen == "PracticeScreen":
         st.markdown(f"### 🎯 Interactive Practice — {lvl}: {chap}")
         st.caption(
             f"Page {st.session_state.current_page + 1} of {total_pages} ({PAGE_SIZE} words/page). "
-            "Type German word, or use 👁️ (Reveal), 👄 (Pronounce), and 🎙️ (Speak)."
+            "Type German word, or click the mic button to speak (it stops automatically)."
         )
     with top_r:
         if st.button("⬅ Back to Menu", use_container_width=True):
@@ -544,6 +623,19 @@ elif screen == "PracticeScreen":
     end_idx = min(start_idx + PAGE_SIZE, total_items)
     page_words = words[start_idx:end_idx]
 
+    # Handle Pending Spoken Word from URL Sync
+    if "pending_spoken_word" in st.session_state:
+        spoken_idx, spoken_text = st.session_state.pop("pending_spoken_word")
+        target_item = words[spoken_idx] if 0 <= spoken_idx < total_items else None
+        if target_item:
+            input_k = f"ans_{lvl}_{chap}_{spoken_idx}"
+            sp_stat, _ = evaluate_answer(spoken_text, target_item["german"])
+            st.session_state[input_k] = target_item["german"] if sp_stat == "correct" else spoken_text
+            if sp_stat == "correct":
+                st.success(f"सही उच्चारण! सुना गया: '{spoken_text}' → '{target_item['german']}'")
+            else:
+                st.warning(f"सुना गया: '{spoken_text}' | सही शब्द: '{target_item['german']}'")
+
     def reveal_current_page():
         for idx in range(start_idx, end_idx):
             st.session_state[f"ans_{lvl}_{chap}_{idx}"] = words[idx]["german"]
@@ -552,7 +644,6 @@ elif screen == "PracticeScreen":
         for idx in range(start_idx, end_idx):
             st.session_state[f"ans_{lvl}_{chap}_{idx}"] = ""
         st.session_state.active_audio = None
-        st.session_state.active_mic_idx = None
 
     bar1, bar2, bar3, bar4 = st.columns([1.8, 1.1, 1.1, 1.2])
     with bar1:
@@ -577,7 +668,7 @@ elif screen == "PracticeScreen":
         if input_key not in st.session_state:
             st.session_state[input_key] = ""
 
-        c_eng, c_inp, c_stat, c_eye, c_lip, c_mic = st.columns([2.3, 3.1, 0.4, 0.55, 0.55, 0.55])
+        c_eng, c_inp, c_stat, c_eye, c_lip, c_mic = st.columns([2.2, 2.9, 0.4, 0.5, 0.5, 1.2])
 
         with c_eng:
             st.markdown(f"<div class='eng-word-label'>{actual_idx + 1}. {item['english']}</div>", unsafe_allow_html=True)
@@ -627,14 +718,7 @@ elif screen == "PracticeScreen":
             )
 
         with c_mic:
-            st.button(
-                "🎙️",
-                key=f"mic_{lvl}_{chap}_{actual_idx}",
-                help="Voice pronunciation check",
-                use_container_width=True,
-                on_click=toggle_mic,
-                args=(actual_idx,),
-            )
+            auto_stop_mic_component(actual_idx, actual_idx)
 
         if show_examples and (item.get("example_de") or item.get("example_en")):
             ex_parts = []
@@ -646,61 +730,6 @@ elif screen == "PracticeScreen":
                 f"<div class='example-subtext'>{'  |  '.join(ex_parts)}</div>",
                 unsafe_allow_html=True,
             )
-
-        if st.session_state.active_mic_idx == actual_idx:
-            mic_reset_key = f"mic_reset_{lvl}_{chap}_{actual_idx}"
-            if mic_reset_key not in st.session_state:
-                st.session_state[mic_reset_key] = 0
-
-            mic_col1, mic_col2 = st.columns([4.5, 1])
-            with mic_col1:
-                audio_clip = st.audio_input(
-                    f"Speak '{item['german']}' in German (click Stop when finished)",
-                    key=f"rec_{lvl}_{chap}_{actual_idx}_{st.session_state[mic_reset_key]}",
-                )
-            with mic_col2:
-                if st.button("✖ Close", key=f"close_mic_{lvl}_{chap}_{actual_idx}", use_container_width=True):
-                    st.session_state.active_mic_idx = None
-                    st.session_state[mic_reset_key] += 1
-                    st.rerun()
-
-            if audio_clip is not None:
-                try:
-                    import speech_recognition as sr
-                    from pydub import AudioSegment
-
-                    audio_clip.seek(0)
-                    audio = AudioSegment.from_file(audio_clip)
-                    wav_io = io.BytesIO()
-                    audio.export(wav_io, format="wav")
-                    wav_io.seek(0)
-
-                    recognizer = sr.Recognizer()
-                    with sr.AudioFile(wav_io) as source:
-                        recorded = recognizer.record(source)
-                    spoken = recognizer.recognize_google(recorded, language="de-DE").strip()
-                    sp_status, _ = evaluate_answer(spoken, item["german"])
-
-                    st.session_state[input_key] = item["german"] if sp_status == "correct" else spoken
-                    st.session_state.active_mic_idx = None
-                    st.session_state[mic_reset_key] += 1
-                    st.session_state[f"mic_feedback_{lvl}_{chap}_{actual_idx}"] = (
-                        sp_status,
-                        spoken,
-                        item["german"],
-                    )
-                    st.rerun()
-                except Exception as e:
-                    st.error(f"Could not transcribe speech (check pydub/ffmpeg & mic): {e}")
-
-        fb_key = f"mic_feedback_{lvl}_{chap}_{actual_idx}"
-        if fb_key in st.session_state and st.session_state[fb_key]:
-            sp_status, spoken_txt, target_txt = st.session_state[fb_key]
-            if sp_status == "correct":
-                st.success(f"सही उच्चारण! सुना गया: '{spoken_txt}' → '{target_txt}'")
-            else:
-                st.warning(f"सुना गया: '{spoken_txt}' | सही शब्द: '{target_txt}'")
-            st.session_state[fb_key] = None
 
     with bar4:
         st.markdown(
