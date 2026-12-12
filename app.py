@@ -88,6 +88,7 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 # --- Data Persistence ---
 
+
 def normalize_item(item):
     if isinstance(item, dict):
         return {
@@ -183,7 +184,9 @@ def load_vocab():
     save_vocab(default_data)
     return default_data
 
+
 # --- Answer Checking Logic ---
+
 
 def clean_german_text(text):
     return re.sub(r"[^a-zA-ZäöüÄÖÜß]", "", text.lower()).strip()
@@ -199,11 +202,15 @@ def evaluate_answer(user_input, target_german):
         return "correct", ratio
     return "wrong", ratio
 
+
 # --- Audio Pronunciation (gTTS) & PDF Export Helpers ---
+
 
 @st.cache_data(show_spinner=False)
 def get_tts_audio(text, lang="de"):
-    tts = gTTS(text=text, lang=lang)
+    if not text or not str(text).strip():
+        return None
+    tts = gTTS(text=str(text).strip(), lang=lang)
     buf = io.BytesIO()
     tts.write_to_fp(buf)
     buf.seek(0)
@@ -230,6 +237,23 @@ def generate_chapter_pdf(level, chapter, word_list):
     doc.build(story)
     buf.seek(0)
     return buf.read()
+
+
+# --- Callback Helpers (Prevents Widget State Conflicts) ---
+
+
+def set_input_value(key, value):
+    st.session_state[key] = value
+
+
+def set_active_audio(label, text):
+    if text and str(text).strip():
+        st.session_state.active_audio = (str(label).strip(), str(text).strip())
+
+
+def toggle_mic(idx):
+    st.session_state.active_mic_idx = None if st.session_state.active_mic_idx == idx else idx
+
 
 # --- Session State & URL Query Sync (Auto-Refresh on Browser Back/Forward) ---
 
@@ -486,7 +510,7 @@ elif screen == "LevelMenuScreen":
             st.rerun()
 
 # ==============================================================================
-# SCREEN 5: PracticeScreen (Zero-Gap Compact Rows + All Controls)
+# SCREEN 5: PracticeScreen (Zero-Gap Compact Rows + Safe Callbacks + Mic Check)
 # ==============================================================================
 
 elif screen == "PracticeScreen":
@@ -516,34 +540,34 @@ elif screen == "PracticeScreen":
         st.warning("This chapter has no words yet. Go to 'Add / Bulk Import Vocabulary' first.")
         st.stop()
 
+    start_idx = st.session_state.current_page * PAGE_SIZE
+    end_idx = min(start_idx + PAGE_SIZE, total_items)
+    page_words = words[start_idx:end_idx]
+
+    def reveal_current_page():
+        for idx in range(start_idx, end_idx):
+            st.session_state[f"ans_{lvl}_{chap}_{idx}"] = words[idx]["german"]
+
+    def clear_current_page():
+        for idx in range(start_idx, end_idx):
+            st.session_state[f"ans_{lvl}_{chap}_{idx}"] = ""
+        st.session_state.active_audio = None
+        st.session_state.active_mic_idx = None
+
     bar1, bar2, bar3, bar4 = st.columns([1.8, 1.1, 1.1, 1.2])
     with bar1:
         show_examples = st.checkbox("Show Example Sentences", value=False, key=f"show_ex_{lvl}_{chap}")
     with bar2:
-        if st.button("👁️ Reveal Page", use_container_width=True):
-            start_i = st.session_state.current_page * PAGE_SIZE
-            end_i = min(start_i + PAGE_SIZE, total_items)
-            for idx in range(start_i, end_i):
-                st.session_state[f"ans_{lvl}_{chap}_{idx}"] = words[idx]["german"]
-            st.rerun()
+        st.button("👁️ Reveal Page", use_container_width=True, on_click=reveal_current_page)
     with bar3:
-        if st.button("🔄 Clear Page", use_container_width=True):
-            start_i = st.session_state.current_page * PAGE_SIZE
-            end_i = min(start_i + PAGE_SIZE, total_items)
-            for idx in range(start_i, end_i):
-                st.session_state[f"ans_{lvl}_{chap}_{idx}"] = ""
-            st.session_state.active_audio = None
-            st.session_state.active_mic_idx = None
-            st.rerun()
+        st.button("🔄 Clear Page", use_container_width=True, on_click=clear_current_page)
 
-    if st.session_state.active_audio:
+    if st.session_state.active_audio and isinstance(st.session_state.active_audio, tuple):
         audio_label, audio_text = st.session_state.active_audio
-        st.info(f"🔊 Pronouncing: **{audio_label}**")
-        st.audio(get_tts_audio(audio_text, lang="de"), format="audio/mp3", autoplay=True)
-
-    start_idx = st.session_state.current_page * PAGE_SIZE
-    end_idx = min(start_idx + PAGE_SIZE, total_items)
-    page_words = words[start_idx:end_idx]
+        audio_bytes = get_tts_audio(audio_text, lang="de")
+        if audio_bytes:
+            st.info(f"🔊 Pronouncing: **{audio_label}**")
+            st.audio(audio_bytes, format="audio/mp3", autoplay=True)
 
     correct_count = 0
 
@@ -583,21 +607,34 @@ elif screen == "PracticeScreen":
                 )
 
         with c_eye:
-            if st.button("👁️", key=f"eye_{lvl}_{chap}_{actual_idx}", help="Reveal German answer", use_container_width=True):
-                st.session_state[input_key] = item["german"]
-                st.rerun()
+            st.button(
+                "👁️",
+                key=f"eye_{lvl}_{chap}_{actual_idx}",
+                help="Reveal German answer",
+                use_container_width=True,
+                on_click=set_input_value,
+                args=(input_key, item["german"]),
+            )
 
         with c_lip:
-            if st.button("👄", key=f"lip_{lvl}_{chap}_{actual_idx}", help="Pronounce German word", use_container_width=True):
-                st.session_state.active_audio = (item["german"], item["german"])
-                st.rerun()
+            st.button(
+                "👄",
+                key=f"lip_{lvl}_{chap}_{actual_idx}",
+                help="Pronounce German word",
+                use_container_width=True,
+                on_click=set_active_audio,
+                args=(item["german"], item["german"]),
+            )
 
         with c_mic:
-            if st.button("🎙️", key=f"mic_{lvl}_{chap}_{actual_idx}", help="Voice pronunciation check", use_container_width=True):
-                st.session_state.active_mic_idx = (
-                    None if st.session_state.active_mic_idx == actual_idx else actual_idx
-                )
-                st.rerun()
+            st.button(
+                "🎙️",
+                key=f"mic_{lvl}_{chap}_{actual_idx}",
+                help="Voice pronunciation check",
+                use_container_width=True,
+                on_click=toggle_mic,
+                args=(actual_idx,),
+            )
 
         if show_examples and (item.get("example_de") or item.get("example_en")):
             ex_parts = []
@@ -618,17 +655,29 @@ elif screen == "PracticeScreen":
             if audio_clip is not None:
                 try:
                     import speech_recognition as sr
+                    from pydub import AudioSegment
+
+                    audio_clip.seek(0)
+                    audio = AudioSegment.from_file(audio_clip)
+                    wav_io = io.BytesIO()
+                    audio.export(wav_io, format="wav")
+                    wav_io.seek(0)
 
                     recognizer = sr.Recognizer()
-                    with sr.AudioFile(audio_clip) as source:
+                    with sr.AudioFile(wav_io) as source:
                         recorded = recognizer.record(source)
                     spoken = recognizer.recognize_google(recorded, language="de-DE").strip()
                     sp_status, _ = evaluate_answer(spoken, item["german"])
+
                     st.session_state[input_key] = item["german"] if sp_status == "correct" else spoken
                     st.session_state.active_mic_idx = None
+                    if sp_status == "correct":
+                        st.success(f"सही उच्चारण! सुना गया: '{spoken}' → '{item['german']}'")
+                    else:
+                        st.warning(f"सुना गया: '{spoken}' (लक्ष्य: '{item['german']}')")
                     st.rerun()
                 except Exception as e:
-                    st.error(f"Could not transcribe speech: {e}")
+                    st.error(f"Could not transcribe speech (check pydub/ffmpeg & mic): {e}")
 
     with bar4:
         st.markdown(
@@ -674,10 +723,12 @@ elif screen == "VocabListScreen":
             go_to("LevelMenuScreen")
             st.rerun()
 
-    if st.session_state.active_audio:
+    if st.session_state.active_audio and isinstance(st.session_state.active_audio, tuple):
         audio_label, audio_text = st.session_state.active_audio
-        st.info(f"🔊 Playing: **{audio_label}**")
-        st.audio(get_tts_audio(audio_text, lang="de"), format="audio/mp3", autoplay=True)
+        audio_bytes = get_tts_audio(audio_text, lang="de")
+        if audio_bytes:
+            st.info(f"🔊 Playing: **{audio_label}**")
+            st.audio(audio_bytes, format="audio/mp3", autoplay=True)
 
     if not words:
         st.info("No words in this chapter yet.")
@@ -691,14 +742,24 @@ elif screen == "VocabListScreen":
                     unsafe_allow_html=True,
                 )
             with c2:
-                if st.button("👄", key=f"list_word_tts_{idx}", help="Pronounce German word", use_container_width=True):
-                    st.session_state.active_audio = (item["german"], item["german"])
-                    st.rerun()
+                st.button(
+                    "👄",
+                    key=f"list_word_tts_{idx}",
+                    help="Pronounce German word",
+                    use_container_width=True,
+                    on_click=set_active_audio,
+                    args=(item["german"], item["german"]),
+                )
             with c3:
                 if item.get("example_de"):
-                    if st.button("🔊", key=f"list_ex_tts_{idx}", help="Pronounce German sentence", use_container_width=True):
-                        st.session_state.active_audio = (item["example_de"], item["example_de"])
-                        st.rerun()
+                    st.button(
+                        "🔊",
+                        key=f"list_ex_tts_{idx}",
+                        help="Pronounce German sentence",
+                        use_container_width=True,
+                        on_click=set_active_audio,
+                        args=(item["example_de"], item["example_de"]),
+                    )
             with c4:
                 if st.button("🗑️", key=f"list_del_{idx}", help="Delete word", use_container_width=True):
                     vocab_data[lvl][chap].pop(idx)
