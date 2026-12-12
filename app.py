@@ -510,7 +510,7 @@ elif screen == "LevelMenuScreen":
             st.rerun()
 
 # ==============================================================================
-# SCREEN 5: PracticeScreen (Zero-Gap Compact Rows + Safe Callbacks + Mic Check)
+# SCREEN 5: PracticeScreen (Zero-Gap Compact Rows + Safe Callbacks + Auto-Stop Mic)
 # ==============================================================================
 
 elif screen == "PracticeScreen":
@@ -648,10 +648,22 @@ elif screen == "PracticeScreen":
             )
 
         if st.session_state.active_mic_idx == actual_idx:
-            audio_clip = st.audio_input(
-                f"Speak '{item['german']}' in German",
-                key=f"rec_{lvl}_{chap}_{actual_idx}",
-            )
+            mic_reset_key = f"mic_reset_{lvl}_{chap}_{actual_idx}"
+            if mic_reset_key not in st.session_state:
+                st.session_state[mic_reset_key] = 0
+
+            mic_col1, mic_col2 = st.columns([4.5, 1])
+            with mic_col1:
+                audio_clip = st.audio_input(
+                    f"Speak '{item['german']}' in German (click Stop when finished)",
+                    key=f"rec_{lvl}_{chap}_{actual_idx}_{st.session_state[mic_reset_key]}",
+                )
+            with mic_col2:
+                if st.button("✖ Close", key=f"close_mic_{lvl}_{chap}_{actual_idx}", use_container_width=True):
+                    st.session_state.active_mic_idx = None
+                    st.session_state[mic_reset_key] += 1
+                    st.rerun()
+
             if audio_clip is not None:
                 try:
                     import speech_recognition as sr
@@ -671,13 +683,24 @@ elif screen == "PracticeScreen":
 
                     st.session_state[input_key] = item["german"] if sp_status == "correct" else spoken
                     st.session_state.active_mic_idx = None
-                    if sp_status == "correct":
-                        st.success(f"सही उच्चारण! सुना गया: '{spoken}' → '{item['german']}'")
-                    else:
-                        st.warning(f"सुना गया: '{spoken}' (लक्ष्य: '{item['german']}')")
+                    st.session_state[mic_reset_key] += 1
+                    st.session_state[f"mic_feedback_{lvl}_{chap}_{actual_idx}"] = (
+                        sp_status,
+                        spoken,
+                        item["german"],
+                    )
                     st.rerun()
                 except Exception as e:
                     st.error(f"Could not transcribe speech (check pydub/ffmpeg & mic): {e}")
+
+        fb_key = f"mic_feedback_{lvl}_{chap}_{actual_idx}"
+        if fb_key in st.session_state and st.session_state[fb_key]:
+            sp_status, spoken_txt, target_txt = st.session_state[fb_key]
+            if sp_status == "correct":
+                st.success(f"सही उच्चारण! सुना गया: '{spoken_txt}' → '{target_txt}'")
+            else:
+                st.warning(f"सुना गया: '{spoken_txt}' | सही शब्द: '{target_txt}'")
+            st.session_state[fb_key] = None
 
     with bar4:
         st.markdown(
