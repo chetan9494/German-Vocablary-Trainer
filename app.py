@@ -48,7 +48,7 @@ CUSTOM_CSS = (
     ".corner-decor { display: flex; justify-content: space-between; align-items: center; "
     "font-size: 1.25rem; opacity: 0.85; margin-bottom: 0.4rem; user-select: none; }"
     f".practice-card {{ background-color: {CARD_BG}; border: 1px solid #D1CFC7; "
-    "border-radius: 10px; padding: 10px 14px; margin-bottom: 3px; "
+    "border-radius: 4px; padding: 2px 8px; margin-bottom: 1px; "
     "box-shadow: 0 2px 5px rgba(44, 62, 80, 0.04); "
     "transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }}"
     f".practice-card:hover {{ border-color: {ACCENT_COLOR}; "
@@ -558,21 +558,20 @@ elif screen == "PracticeScreen":
     with bar4:
         st.metric("Score (Page)", f"{correct_count} / {len(page_words)}")
 
-    # Pagination navigation bar
+    # Numeric Page Tabs
     st.markdown("---")
-    p_cols = st.columns([1.5, 3, 1.5])
-    with p_cols[0]:
-        if st.session_state.current_page > 0:
-            if st.button("⬅️ Previous Page", use_container_width=True):
-                st.session_state.current_page -= 1
-                st.rerun()
-    with p_cols[1]:
-        st.markdown(f"<div style='text-align:center;'>Page <b>{st.session_state.current_page + 1}</b> of <b>{total_pages}</b></div>", unsafe_allow_html=True)
-    with p_cols[2]:
-        if st.session_state.current_page < total_pages - 1:
-            if st.button("Next Page ➡️", use_container_width=True):
-                st.session_state.current_page += 1
-                st.rerun()
+    page_tabs = [f"Page {i+1}" for i in range(total_pages)]
+    selected_tab = st.radio(
+        "Jump to Page:",
+        page_tabs,
+        index=st.session_state.current_page,
+        horizontal=True,
+        key=f"page_tabs_{lvl}_{chap}"
+    )
+    new_page_idx = int(selected_tab.split(" ")[1]) - 1
+    if new_page_idx != st.session_state.current_page:
+        st.session_state.current_page = new_page_idx
+        st.rerun()
 
     st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
     if st.button("⬅ Back to Menu", key="back_from_practice_bottom", use_container_width=True):
