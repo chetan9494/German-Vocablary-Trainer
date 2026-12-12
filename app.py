@@ -1,4 +1,3 @@
-==============================================================================
 ```python import difflib import io import json import os import re import streamlit as st from gtts import gTTS from reportlab.lib.pagesizes import A4 from reportlab.lib.styles import getSampleStyleSheet from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 st.set_page_config( page_title="German Practice", page_icon="🇩🇪", layout="wide", initial_sidebar_state="collapsed", )
