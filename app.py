@@ -1,16 +1,11 @@
-import difflib
 import io
 import json
 import os
 import re
 import streamlit as st
 from gtts import gTTS
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
-# --- Page Config & Study-Friendly Color Palette ---
-
+# --- Page Config ---
 st.set_page_config(
     page_title="German Practice",
     page_icon="🇩🇪",
@@ -18,60 +13,63 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-BG_COLOR = "#F4F1EA"
-OUTER_BG = "#EDE8DC"
-GRID_LINE = "#E4DEC9"
-CARD_BG = "#FFFFFF"
-PRIMARY_COLOR = "#2C3E50"
-SECONDARY_COLOR = "#7F8C8D"
-ACCENT_COLOR = "#3498DB"
-SUCCESS_COLOR = "#2ECC71"
-ERROR_COLOR = "#E74C3C"
-TEXT_COLOR = "#2C3E50"
-
 DATA_FILE = "vocab_data.json"
 LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
 
-# --- Custom CSS (Ultra Compact) ---
+# --- Ultra-Compact CSS ---
+CUSTOM_CSS = """
+<style>
+.stApp { background-color: #EDE8DC; margin: 0; padding: 0; }
+.block-container { max-width: 1200px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
 
-CUSTOM_CSS = (
-    "<style>"
-    f".stApp {{ background-color: {OUTER_BG}; "
-    f"background-image: linear-gradient(to right, {GRID_LINE} 1px, transparent 1px), "
-    f"linear-gradient(to bottom, {GRID_LINE} 1px, transparent 1px); "
-    f"background-size: 80px 80px; color: {TEXT_COLOR}; font-family: 'Segoe UI', sans-serif; }}"
-    f".block-container {{ max-width: 1050px !important; background-color: {BG_COLOR}; "
-    "border: 1px solid #D1CFC7; border-radius: 12px; "
-    "padding: 1.5rem 2rem 1.5rem 2rem !important; "
-    "margin-top: 1rem !important; margin-bottom: 1rem !important; "
-    "box-shadow: 0 4px 12px rgba(44, 62, 80, 0.05); }}"
-    ".corner-decor { display: flex; justify-content: space-between; align-items: center; "
-    "font-size: 1.15rem; opacity: 0.85; margin-bottom: 0.2rem; user-select: none; }"
-    f".practice-card {{ background-color: {CARD_BG}; border: 1px solid #D1CFC7; "
-    "border-radius: 4px; padding: 2px 8px; margin-bottom: 1px; "
-    "box-shadow: 0 1px 2px rgba(44, 62, 80, 0.03); "
-    "transition: transform 0.1s ease, border-color 0.1s ease; }}"
-    f".practice-card:hover {{ border-color: {ACCENT_COLOR}; }}"
-    f".eng-word-label {{ font-size: 1rem; font-weight: 700; color: {PRIMARY_COLOR}; display: flex; align-items: center; }}"
-    f".example-subtext {{ font-size: 0.8rem; color: #5D6D7E; background-color: #F9F8F6; "
-    f"border-left: 2px solid {ACCENT_COLOR}; padding: 1px 6px; border-radius: 2px; margin-top: 1px; margin-bottom: 1px; }}"
-    ".stButton > button { display: inline-flex !important; align-items: center !important; "
-    "justify-content: center !important; text-align: center !important; "
-    "padding: 4px 10px !important; border-radius: 6px !important; font-weight: 600 !important; "
-    "font-size: 0.9rem !important; font-family: 'Segoe UI Emoji', 'Segoe UI', sans-serif !important; "
-    "transition: all 0.1s ease !important; }"
-    f".stTextInput > div > div > input {{ background-color: #F9F8F6 !important; color: {TEXT_COLOR} !important; "
-    "border: 1px solid #D1CFC7 !important; border-radius: 4px !important; "
-    "font-size: 0.95rem !important; padding: 3px 8px !important; height: auto !important; min-height: 28px !important; }}"
-    f".stTextInput > div > div > input:focus {{ border-color: {ACCENT_COLOR} !important; "
-    "box-shadow: 0 0 0 1px rgba(52, 152, 219, 0.18) !important; }}"
-    "[data-testid='column'] { padding: 0 4px !important; }"
-    "</style>"
-)
+/* Remove default row and column padding */
+[data-testid='column'] { padding: 0px !important; gap: 0px !important; }
+
+/* Zero padding and margin for rows and cards */
+.practice-row {
+    display: flex;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid #D1CFC7 !important;
+    border-radius: 4px !important;
+    padding: 2px 6px !important;
+    margin-bottom: 1px !important;
+    min-height: 28px !important;
+}
+
+.stTextInput { margin: 0px !important; padding: 0px !important; }
+.stTextInput > div { min-height: 22px !important; margin: 0px !important; padding: 0px !important; }
+.stTextInput > div > div > input {
+    padding: 2px 6px !important;
+    font-size: 0.9rem !important;
+    height: 24px !important;
+    margin: 0px !important;
+    border-radius: 3px !important;
+}
+
+.eng-word-label {
+    font-size: 0.9rem !important;
+    font-weight: 700;
+    color: #2C3E50;
+    margin: 0px !important;
+    padding: 0px !important;
+    line-height: 1.2 !important;
+}
+
+.stButton > button {
+    padding: 1px 4px !important;
+    font-size: 0.75rem !important;
+    height: 22px !important;
+    margin: 0px 2px !important;
+    border-radius: 3px !important;
+}
+
+[data-testid='stMetricValue'] { font-size: 1.2rem !important; }
+</style>
+"""
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
-# --- Data Persistence ---
-
+# --- Data Persistence Functions ---
 def normalize_item(item):
     if isinstance(item, dict):
         return {
@@ -82,7 +80,6 @@ def normalize_item(item):
         }
     return {"english": "", "german": str(item).strip(), "example_de": "", "example_en": ""}
 
-
 def save_vocab(data):
     try:
         with open(DATA_FILE, "w", encoding="utf-8") as f:
@@ -90,35 +87,14 @@ def save_vocab(data):
     except Exception as e:
         st.error(f"Error saving data: {e}")
 
-
 def load_vocab():
     default_data = {
-        lvl: (
-            {
-                "Chapter 1 - Basics": [
-                    {
-                        "english": "Good day",
-                        "german": "Guten Tag",
-                        "example_de": "Guten Tag, wie geht es Ihnen?",
-                        "example_en": "Good day, how are you?",
-                    },
-                    {
-                        "english": "Thank you",
-                        "german": "Danke",
-                        "example_de": "Danke für deine Hilfe!",
-                        "example_en": "Thank you for your help!",
-                    },
-                    {
-                        "english": "The book",
-                        "german": "das Buch",
-                        "example_de": "Ich lese jeden Abend ein Buch.",
-                        "example_en": "I read a book every evening.",
-                    },
-                ]
-            }
-            if lvl == "A1"
-            else {}
-        )
+        lvl: {
+            "Chapter 1 - Basics": [
+                {"english": "Good day", "german": "Guten Tag", "example_de": "Guten Tag, wie geht es Ihnen?", "example_en": "Good day, how are you?"},
+                {"english": "Thank you", "german": "Danke", "example_de": "Danke für deine Hilfe!", "example_en": "Thank you for your help!"}
+            ]
+        } if lvl == "A1" else {}
         for lvl in LEVELS
     }
     if os.path.exists(DATA_FILE):
@@ -129,61 +105,22 @@ def load_vocab():
                 cleaned = {lvl: {} for lvl in LEVELS}
                 for lvl in LEVELS:
                     lvl_val = raw.get(lvl, {})
-                    if not isinstance(lvl_val, dict):
-                        continue
+                    if not isinstance(lvl_val, dict): continue
                     for chap, words in lvl_val.items():
                         if isinstance(words, list):
-                            cleaned[lvl][chap] = [
-                                normalize_item(w)
-                                for w in words
-                                if normalize_item(w)["english"] or normalize_item(w)["german"]
-                            ]
-                        elif isinstance(words, dict):
-                            items = []
-                            for eng, val in words.items():
-                                if isinstance(val, dict):
-                                    items.append(
-                                        {
-                                            "english": str(eng).strip(),
-                                            "german": str(val.get("german", "")).strip(),
-                                            "example_de": str(val.get("example_de", "")).strip(),
-                                            "example_en": str(val.get("example_en", "")).strip(),
-                                        }
-                                    )
-                                else:
-                                    items.append(
-                                        {
-                                            "english": str(eng).strip(),
-                                            "german": str(val).strip(),
-                                            "example_de": "",
-                                            "example_en": "",
-                                        }
-                                    )
-                            cleaned[lvl][chap] = items
+                            cleaned[lvl][chap] = [normalize_item(w) for w in words if normalize_item(w)["english"] or normalize_item(w)["german"]]
                 return cleaned
         except Exception as e:
-            st.warning(f"Reading file failed, resetting: {e}")
-
+            st.warning("Resetting corrupted data file.")
     save_vocab(default_data)
     return default_data
 
-# --- Answer Checking Logic ---
-
-def clean_german_text(text):
-    return re.sub(r"[^a-zA-ZäöüÄÖÜß]", "", text.lower()).strip()
-
-
 def evaluate_answer(user_input, target_german):
-    clean_user = clean_german_text(user_input)
-    clean_target = clean_german_text(target_german)
-    if not clean_user:
-        return "empty", 0.0
+    clean_user = re.sub(r"[^a-zA-ZäöüÄÖÜß]", "", user_input.lower()).strip()
+    clean_target = re.sub(r"[^a-zA-ZäöüÄÖÜß]", "", target_german.lower()).strip()
+    if not clean_user: return "empty", 0.0
     ratio = difflib.SequenceMatcher(None, clean_user, clean_target).ratio()
-    if ratio >= 0.6:
-        return "correct", ratio
-    return "wrong", ratio
-
-# --- Audio Pronunciation (gTTS) & PDF Export Helpers ---
+    return ("correct" if ratio >= 0.6 else "wrong"), ratio
 
 @st.cache_data(show_spinner=False)
 def get_tts_audio(text, lang="de"):
@@ -193,536 +130,104 @@ def get_tts_audio(text, lang="de"):
     buf.seek(0)
     return buf.read()
 
-
-def generate_chapter_pdf(level, chapter, word_list):
-    buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4)
-    styles = getSampleStyleSheet()
-    story = [
-        Paragraph(f"German Vocabulary — {level} | {chapter}", styles["Title"]),
-        Spacer(1, 14),
-    ]
-    for idx, item in enumerate(word_list, start=1):
-        story.append(
-            Paragraph(f"<b>{idx}. {item['english']}</b> — {item['german']}", styles["Heading3"])
-        )
-        if item.get("example_de"):
-            story.append(Paragraph(f"DE: {item['example_de']}", styles["Normal"]))
-        if item.get("example_en"):
-            story.append(Paragraph(f"EN: {item['example_en']}", styles["Normal"]))
-        story.append(Spacer(1, 8))
-    doc.build(story)
-    buf.seek(0)
-    return buf.read()
-
-# --- Session State Navigation ---
-
-if "vocab_data" not in st.session_state:
-    st.session_state.vocab_data = load_vocab()
-if "screen" not in st.session_state:
-    st.session_state.screen = "TitleScreen"
-if "selected_level" not in st.session_state:
-    st.session_state.selected_level = "A1"
-if "selected_chapter" not in st.session_state:
-    st.session_state.selected_chapter = None
-if "active_audio" not in st.session_state:
-    st.session_state.active_audio = None
-if "active_mic_idx" not in st.session_state:
-    st.session_state.active_mic_idx = None
-
-vocab_data = st.session_state.vocab_data
-
+# --- Session State Management ---
+if "vocab_data" not in st.session_state: st.session_state.vocab_data = load_vocab()
+if "screen" not in st.session_state: st.session_state.screen = "TitleScreen"
+if "selected_level" not in st.session_state: st.session_state.selected_level = "A1"
+if "selected_chapter" not in st.session_state: st.session_state.selected_chapter = None
+if "current_page" not in st.session_state: st.session_state.current_page = 0
+if "active_audio" not in st.session_state: st.session_state.active_audio = None
 
 def go_to(screen_name, level=None, chapter=None):
     st.session_state.screen = screen_name
-    if level is not None:
-        st.session_state.selected_level = level
-    if chapter is not None:
-        st.session_state.selected_chapter = chapter
+    if level is not None: st.session_state.selected_level = level
+    if chapter is not None: st.session_state.selected_chapter = chapter
     st.session_state.active_audio = None
-    st.session_state.active_mic_idx = None
 
+# --- Screen Navigation ---
+if st.session_state.screen == "TitleScreen":
+    st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align:center;'>German Vocabulary Practice</h1>", unsafe_allow_html=True)
+    if st.button("START PRACTICE", type="primary", use_container_width=True):
+        go_to("LevelScreen")
+        st.rerun()
 
-st.markdown(
-    '<div class="corner-decor"><span>✏️ ✏️</span><span>🇩🇪 German Practice</span><span>✏️ ✏️</span></div>',
-    unsafe_allow_html=True,
-)
-
-screen = st.session_state.screen
-
-# ==============================================================================
-# SCREEN 1: TitleScreen
-# ==============================================================================
-
-if screen == "TitleScreen":
-    st.markdown("<div style='height: 40px;'></div>", unsafe_allow_html=True)
-    st.markdown(
-        f"<h1 style='text-align:center; color:{PRIMARY_COLOR}; font-size:2.2rem; font-weight:800;'>"
-        "German Vocabulary Practice</h1>",
-        unsafe_allow_html=True,
-    )
-    st.markdown(
-        f"<p style='text-align:center; color:{SECONDARY_COLOR}; font-size:1rem; margin-bottom:30px;'>"
-        "Interactive CEFR Level & Chapter Trainer with Audio Pronunciation & Live Practice</p>",
-        unsafe_allow_html=True,
-    )
-    col_l, col_c, col_r = st.columns([2, 1.5, 2])
-    with col_c:
-        if st.button("START PRACTICE", type="primary", use_container_width=True):
-            go_to("LevelScreen")
-            st.rerun()
-    st.markdown("<div style='height: 40px;'></div>", unsafe_allow_html=True)
-
-# ==============================================================================
-# SCREEN 2: LevelScreen
-# ==============================================================================
-
-elif screen == "LevelScreen":
-    st.markdown(
-        f"<h2 style='text-align:center; color:{PRIMARY_COLOR}; margin-bottom:16px;'>Select a Level</h2>",
-        unsafe_allow_html=True,
-    )
+elif st.session_state.screen == "LevelScreen":
+    st.markdown("<h2 style='text-align:center;'>Select a Level</h2>", unsafe_allow_html=True)
     for lvl in LEVELS:
-        chap_count = len(vocab_data.get(lvl, {}))
-        col_l, col_c, col_r = st.columns([2, 1.6, 2])
-        with col_c:
-            if st.button(f"{lvl}  ({chap_count} chapters)", key=f"lvl_{lvl}", use_container_width=True):
-                go_to("ChapterScreen", level=lvl)
-                st.rerun()
-
-    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
-    col_l, col_c, col_r = st.columns([2.3, 1, 2.3])
-    with col_c:
-        if st.button("Back", key="back_to_title", use_container_width=True):
-            go_to("TitleScreen")
+        if st.button(f"{lvl}", key=f"lvl_{lvl}", use_container_width=True):
+            go_to("ChapterScreen", level=lvl)
             st.rerun()
+    if st.button("Back", use_container_width=True):
+        go_to("TitleScreen")
+        st.rerun()
 
-# ==============================================================================
-# SCREEN 3: ChapterScreen
-# ==============================================================================
-
-elif screen == "ChapterScreen":
+elif st.session_state.screen == "ChapterScreen":
     lvl = st.session_state.selected_level
-    st.markdown(
-        f"<h2 style='text-align:center; color:{PRIMARY_COLOR}; margin-bottom:16px;'>Chapters: {lvl}</h2>",
-        unsafe_allow_html=True,
-    )
-
-    chapters = list(vocab_data.get(lvl, {}).keys())
-    if not chapters:
-        st.info(f"No chapters in {lvl} yet. Click '+ Add New Chapter' below to create one.")
-    else:
-        for chap in chapters:
-            word_count = len(vocab_data[lvl][chap])
-            c1, c2, c3 = st.columns([1.2, 3.6, 1.2])
-            with c2:
-                b_col, del_col = st.columns([5, 1])
-                with b_col:
-                    if st.button(
-                        f"📖 {chap} ({word_count} words)",
-                        key=f"open_chap_{lvl}_{chap}",
-                        use_container_width=True,
-                    ):
-                        go_to("LevelMenuScreen", level=lvl, chapter=chap)
-                        st.rerun()
-                with del_col:
-                    if st.button("🗑️", key=f"del_chap_{lvl}_{chap}", help="Delete chapter", use_container_width=True):
-                        del vocab_data[lvl][chap]
-                        save_vocab(vocab_data)
-                        st.rerun()
-
-    st.markdown("---")
-    c1, c2, c3 = st.columns([1.2, 3.6, 1.2])
-    with c2:
-        with st.expander("➕ Add New Chapter", expanded=not bool(chapters)):
-            new_chap = st.text_input("New Chapter Name", key=f"new_chap_{lvl}")
-            if st.button("Create Chapter", type="primary", use_container_width=True):
-                clean_name = new_chap.strip()
-                if not clean_name:
-                    st.warning("Please enter a chapter name.")
-                elif clean_name in vocab_data[lvl]:
-                    st.warning("Chapter already exists in this level.")
-                else:
-                    vocab_data[lvl][clean_name] = []
-                    save_vocab(vocab_data)
-                    st.success(f"Chapter '{clean_name}' added!")
-                    st.rerun()
-
-    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-    col_l, col_c, col_r = st.columns([2.3, 1, 2.3])
-    with col_c:
-        if st.button("Back", key="back_to_levels", use_container_width=True):
-            go_to("LevelScreen")
+    st.markdown(f"<h2 style='text-align:center;'>Chapters: {lvl}</h2>", unsafe_allow_html=True)
+    chapters = list(st.session_state.vocab_data.get(lvl, {}).keys())
+    for chap in chapters:
+        if st.button(f"📖 {chap}", key=f"chap_{chap}", use_container_width=True):
+            go_to("PracticeScreen", level=lvl, chapter=chap)
             st.rerun()
+    if st.button("Back", use_container_width=True):
+        go_to("LevelScreen")
+        st.rerun()
 
-# ==============================================================================
-# SCREEN 4: LevelMenuScreen
-# ==============================================================================
-
-elif screen == "LevelMenuScreen":
+elif st.session_state.screen == "PracticeScreen":
     lvl = st.session_state.selected_level
     chap = st.session_state.selected_chapter
-    words = vocab_data.get(lvl, {}).get(chap, [])
+    words = st.session_state.vocab_data.get(lvl, {}).get(chap, [])
 
-    st.markdown(
-        f"<h2 style='text-align:center; color:{PRIMARY_COLOR}; margin-bottom:4px;'>{lvl} — {chap}</h2>",
-        unsafe_allow_html=True,
-    )
-    st.markdown(
-        f"<p style='text-align:center; color:{SECONDARY_COLOR}; margin-bottom:20px;'>"
-        f"Total Vocabulary Words: <b>{len(words)}</b></p>",
-        unsafe_allow_html=True,
-    )
+    PAGE_SIZE = 20
+    total_pages = max(1, (len(words) + PAGE_SIZE - 1) // PAGE_SIZE)
+    start_idx = st.session_state.current_page * PAGE_SIZE
+    page_words = words[start_idx : start_idx + PAGE_SIZE]
 
-    col_l, col_c, col_r = st.columns([1.6, 2.8, 1.6])
-    with col_c:
-        if st.button("🎯 Start Practice (Interactive List)", type="primary", use_container_width=True):
-            go_to("PracticeScreen")
-            st.rerun()
-
-        if st.button("📚 View Vocabulary List & Examples", use_container_width=True):
-            go_to("VocabListScreen")
-            st.rerun()
-
-        if st.button("➕ Add / Bulk Import Vocabulary", use_container_width=True):
-            go_to("AddVocabScreen")
-            st.rerun()
-
-        if words:
-            pdf_bytes = generate_chapter_pdf(lvl, chap, words)
-            st.download_button(
-                label="📄 Export Chapter as PDF",
-                data=pdf_bytes,
-                file_name=f"{lvl}_{chap.replace(' ', '_')}.pdf",
-                mime="application/pdf",
-                use_container_width=True,
-            )
-
-        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-        if st.button("Back to Chapters", use_container_width=True):
+    c_top_l, c_top_r = st.columns([4, 1])
+    with c_top_l:
+        st.markdown(f"<h3>🎯 Interactive Practice — {lvl}: {chap}</h3>", unsafe_allow_html=True)
+    with c_top_r:
+        if st.button("⬅ Back", use_container_width=True):
             go_to("ChapterScreen")
             st.rerun()
 
-# ==============================================================================
-# SCREEN 5: PracticeScreen
-# ==============================================================================
-
-elif screen == "PracticeScreen":
-    lvl = st.session_state.selected_level
-    chap = st.session_state.selected_chapter
-    words = vocab_data.get(lvl, {}).get(chap, [])
-
-    if "current_page" not in st.session_state:
-        st.session_state.current_page = 0
-
-    PAGE_SIZE = 20
-    total_items = len(words)
-    total_pages = (total_items + PAGE_SIZE - 1) // PAGE_SIZE if total_items > 0 else 1
-
-    top_l, top_r = st.columns([4, 1.2])
-    with top_l:
-        st.markdown(f"### 🎯 Interactive Practice — {lvl}: {chap}")
-        st.caption(
-            f"Showing page {st.session_state.current_page + 1} of {total_pages} ({PAGE_SIZE} words per page). "
-            "Type the German word, or use 👁️ (Reveal), 👄 (Pronounce), and 🎙️ (Speak)."
-        )
-    with top_r:
-        if st.button("⬅ Back to Menu", use_container_width=True):
-            go_to("LevelMenuScreen")
-            st.rerun()
-
-    if not words:
-        st.warning("This chapter has no words yet. Go to 'Add / Bulk Import Vocabulary' first.")
-        st.stop()
-
-    bar1, bar2, bar3, bar4 = st.columns([1.6, 1.1, 1.1, 1.3])
-    with bar1:
-        show_examples = st.checkbox("Show Example Sentences", value=True, key=f"show_ex_{lvl}_{chap}")
-    with bar2:
-        if st.button("👁️ Reveal Page", use_container_width=True):
-            start_i = st.session_state.current_page * PAGE_SIZE
-            end_i = min(start_i + PAGE_SIZE, total_items)
-            for idx in range(start_i, end_i):
-                st.session_state[f"ans_{lvl}_{chap}_{idx}"] = words[idx]["german"]
-            st.rerun()
-    with bar3:
-        if st.button("🔄 Clear Page", use_container_width=True):
-            start_i = st.session_state.current_page * PAGE_SIZE
-            end_i = min(start_i + PAGE_SIZE, total_items)
-            for idx in range(start_i, end_i):
-                st.session_state[f"ans_{lvl}_{chap}_{idx}"] = ""
-            st.session_state.active_audio = None
-            st.session_state.active_mic_idx = None
-            st.rerun()
-
+    # Play active audio if triggered
     if st.session_state.active_audio:
-        audio_label, audio_text = st.session_state.active_audio
-        st.info(f"🔊 Pronouncing: **{audio_label}**")
-        st.audio(get_tts_audio(audio_text, lang="de"), format="audio/mp3", autoplay=True)
+        st.audio(get_tts_audio(st.session_state.active_audio, lang="de"), format="audio/mp3", autoplay=True)
 
-    start_idx = st.session_state.current_page * PAGE_SIZE
-    end_idx = min(start_idx + PAGE_SIZE, total_items)
-    page_words = words[start_idx:end_idx]
-
-    correct_count = 0
-
+    # Ultra-Compact Row Loop
     for offset, item in enumerate(page_words):
         actual_idx = start_idx + offset
         input_key = f"ans_{lvl}_{chap}_{actual_idx}"
-        if input_key not in st.session_state:
-            st.session_state[input_key] = ""
+        if input_key not in st.session_state: st.session_state[input_key] = ""
 
-        with st.container():
-            st.markdown('<div class="practice-card">', unsafe_allow_html=True)
-            c_eng, c_inp, c_stat, c_eye, c_lip, c_mic = st.columns([2.2, 3.0, 0.4, 0.5, 0.5, 0.5])
-
-            with c_eng:
-                st.markdown(f"<div class='eng-word-label'>{actual_idx + 1}. {item['english']}</div>", unsafe_allow_html=True)
-
-            with c_inp:
-                user_val = st.text_input(
-                    f"German for {item['english']}",
-                    key=input_key,
-                    label_visibility="collapsed",
-                    placeholder="Type German word...",
-                )
-
-            status, _ = evaluate_answer(user_val, item["german"])
+        st.markdown('<div class="practice-row">', unsafe_allow_html=True)
+        c1, c2, c3, c4, c5 = st.columns([2.5, 3.5, 0.5, 0.4, 0.4])
+        with c1:
+            st.markdown(f"<div class='eng-word-label'>{actual_idx + 1}. {item['english']}</div>", unsafe_allow_html=True)
+        with c2:
+            st.text_input("", key=input_key, label_visibility="collapsed", placeholder="Type German word...")
+        with c3:
+            status, _ = evaluate_answer(st.session_state[input_key], item["german"])
             if status == "correct":
-                correct_count += 1
+                st.markdown(f"<div style='text-align:center; font-weight:800; color:#2ECC71;'>✓</div>", unsafe_allow_html=True)
+            elif status == "wrong":
+                st.markdown(f"<div style='text-align:center; font-weight:800; color:#E74C3C;'>✗</div>", unsafe_allow_html=True)
+        with c4:
+            if st.button("👁️", key=f"eye_{actual_idx}", help="Reveal", use_container_width=True):
+                st.session_state[input_key] = item["german"]
+                st.rerun()
+        with c5:
+            if st.button("👄", key=f"lip_{actual_idx}", help="Pronounce", use_container_width=True):
+                st.session_state.active_audio = item["german"]
+                st.rerun()
+        st.markdown('</div>', unsafe_allow_html=True)
 
-            with c_stat:
-                if status == "correct":
-                    st.markdown(
-                        f"<div style='text-align:center; font-size:1.2rem; font-weight:800; color:{SUCCESS_COLOR};'>✓</div>",
-                        unsafe_allow_html=True,
-                    )
-                elif status == "wrong":
-                    st.markdown(
-                        f"<div style='text-align:center; font-size:1.2rem; font-weight:800; color:{ERROR_COLOR};'>✗</div>",
-                        unsafe_allow_html=True,
-                    )
-
-            with c_eye:
-                if st.button("👁️", key=f"eye_{lvl}_{chap}_{actual_idx}", help="Reveal German answer", use_container_width=True):
-                    st.session_state[input_key] = item["german"]
-                    st.rerun()
-
-            with c_lip:
-                if st.button("👄", key=f"lip_{lvl}_{chap}_{actual_idx}", help="Pronounce German word", use_container_width=True):
-                    st.session_state.active_audio = (item["german"], item["german"])
-                    st.rerun()
-
-            with c_mic:
-                if st.button("🎙️", key=f"mic_{lvl}_{chap}_{actual_idx}", help="Voice pronunciation check", use_container_width=True):
-                    st.session_state.active_mic_idx = (
-                        None if st.session_state.active_mic_idx == actual_idx else actual_idx
-                    )
-                    st.rerun()
-
-            if show_examples and (item.get("example_de") or item.get("example_en")):
-                ex_parts = []
-                if item.get("example_de"):
-                    ex_parts.append(f"🇩🇪 <b>{item['example_de']}</b>")
-                if item.get("example_en"):
-                    ex_parts.append(f"🇬🇧 {item['example_en']}")
-                st.markdown(
-                    f"<div class='example-subtext'>{'  |  '.join(ex_parts)}</div>",
-                    unsafe_allow_html=True,
-                )
-
-            if st.session_state.active_mic_idx == actual_idx:
-                audio_clip = st.audio_input(
-                    f"Speak '{item['german']}' in German",
-                    key=f"rec_{lvl}_{chap}_{actual_idx}",
-                )
-                if audio_clip is not None:
-                    try:
-                        import speech_recognition as sr
-
-                        recognizer = sr.Recognizer()
-                        with sr.AudioFile(audio_clip) as source:
-                            recorded = recognizer.record(source)
-                        spoken = recognizer.recognize_google(recorded, language="de-DE").strip()
-                        sp_status, _ = evaluate_answer(spoken, item["german"])
-                        st.session_state[input_key] = item["german"] if sp_status == "correct" else spoken
-                        st.session_state.active_mic_idx = None
-                        st.rerun()
-                    except Exception as e:
-                        st.error(f"Could not transcribe speech: {e}")
-
-            st.markdown("</div>", unsafe_allow_html=True)
-
-    with bar4:
-        st.metric("Score (Page)", f"{correct_count} / {len(page_words)}")
-
-    # Numeric Page Tabs
     st.markdown("---")
     page_tabs = [f"Page {i+1}" for i in range(total_pages)]
-    selected_tab = st.radio(
-        "Jump to Page:",
-        page_tabs,
-        index=st.session_state.current_page,
-        horizontal=True,
-        key=f"page_tabs_{lvl}_{chap}"
-    )
-    new_page_idx = int(selected_tab.split(" ")[1]) - 1
-    if new_page_idx != st.session_state.current_page:
-        st.session_state.current_page = new_page_idx
+    selected_tab = st.radio("Jump to Page:", page_tabs, index=st.session_state.current_page, horizontal=True)
+    new_page = int(selected_tab.split()[1]) - 1
+    if new_page != st.session_state.current_page:
+        st.session_state.current_page = new_page
         st.rerun()
-
-    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-    if st.button("⬅ Back to Menu", key="back_from_practice_bottom", use_container_width=True):
-        go_to("LevelMenuScreen")
-        st.rerun()
-
-# ==============================================================================
-# SCREEN 6: VocabListScreen
-# ==============================================================================
-
-elif screen == "VocabListScreen":
-    lvl = st.session_state.selected_level
-    chap = st.session_state.selected_chapter
-    words = vocab_data.get(lvl, {}).get(chap, [])
-
-    top_l, top_r = st.columns([4, 1.2])
-    with top_l:
-        st.markdown(f"### 📚 Vocabulary List — {lvl}: {chap}")
-    with top_r:
-        if st.button("⬅ Back to Menu", use_container_width=True):
-            go_to("LevelMenuScreen")
-            st.rerun()
-
-    if st.session_state.active_audio:
-        audio_label, audio_text = st.session_state.active_audio
-        st.info(f"🔊 Playing: **{audio_label}**")
-        st.audio(get_tts_audio(audio_text, lang="de"), format="audio/mp3", autoplay=True)
-
-    if not words:
-        st.info("No words in this chapter yet.")
-    else:
-        for idx, item in enumerate(words):
-            st.markdown('<div class="practice-card">', unsafe_allow_html=True)
-            c1, c2, c3, c4 = st.columns([3.5, 0.5, 0.5, 0.5])
-            with c1:
-                st.markdown(
-                    f"**{idx + 1}. {item['english']}**  →  "
-                    f"<span style='color:{ACCENT_COLOR}; font-weight:700;'>{item['german']}</span>",
-                    unsafe_allow_html=True,
-                )
-                if item.get("example_de") or item.get("example_en"):
-                    ex_lines = []
-                    if item.get("example_de"):
-                        ex_lines.append(f"🇩🇪 {item['example_de']}")
-                    if item.get("example_en"):
-                        ex_lines.append(f"🇬🇧 {item['example_en']}")
-                    st.markdown(
-                        f"<div class='example-subtext'>{'<br>'.join(ex_lines)}</div>",
-                        unsafe_allow_html=True,
-                    )
-            with c2:
-                if st.button("👄", key=f"list_word_tts_{idx}", help="Pronounce German word", use_container_width=True):
-                    st.session_state.active_audio = (item["german"], item["german"])
-                    st.rerun()
-            with c3:
-                if item.get("example_de"):
-                    if st.button("🔊", key=f"list_ex_tts_{idx}", help="Pronounce German sentence", use_container_width=True):
-                        st.session_state.active_audio = (item["example_de"], item["example_de"])
-                        st.rerun()
-            with c4:
-                if st.button("🗑️", key=f"list_del_{idx}", help="Delete word", use_container_width=True):
-                    vocab_data[lvl][chap].pop(idx)
-                    save_vocab(vocab_data)
-                    st.rerun()
-            st.markdown("</div>", unsafe_allow_html=True)
-
-# ==============================================================================
-# SCREEN 7: AddVocabScreen
-# ==============================================================================
-
-elif screen == "AddVocabScreen":
-    lvl = st.session_state.selected_level
-    chap = st.session_state.selected_chapter
-
-    top_l, top_r = st.columns([4, 1.2])
-    with top_l:
-        st.markdown(f"### ➕ Add Vocabulary — {lvl}: {chap}")
-    with top_r:
-        if st.button("⬅ Back to Menu", use_container_width=True):
-            go_to("LevelMenuScreen")
-            st.rerun()
-
-    tab_single, tab_bulk = st.tabs(["Single Word Entry", "Bulk Paste Import"])
-
-    with tab_single:
-        with st.form("add_single_word_form", clear_on_submit=True):
-            eng = st.text_input("English Meaning *")
-            ger = st.text_input("German Word / Phrase *")
-            ex_de = st.text_input("German Example Sentence (Optional)")
-            ex_en = st.text_input("English Example Translation (Optional)")
-            submitted = st.form_submit_button("Save Word", type="primary", use_container_width=True)
-            if submitted:
-                if not eng.strip() or not ger.strip():
-                    st.error("Both English meaning and German word are required.")
-                else:
-                    vocab_data[lvl][chap].append(
-                        {
-                            "english": eng.strip(),
-                            "german": ger.strip(),
-                            "example_de": ex_de.strip(),
-                            "example_en": ex_en.strip(),
-                        }
-                    )
-                    save_vocab(vocab_data)
-                    st.success(f"Added '{eng.strip()} → {ger.strip()}'!")
-
-    with tab_bulk:
-        st.caption(
-            "Paste one entry per line in either format:\n"
-            "English - German  OR  English | German | German Example | English Example"
-        )
-        bulk_text = st.text_area(
-            "Vocabulary Lines",
-            height=150,
-            placeholder="Apple - der Apfel\nWater | das Wasser | Ich trinke Wasser. | I drink water.",
-        )
-        if st.button("Import All Lines", type="primary", use_container_width=True):
-            added = 0
-            for raw_line in bulk_text.splitlines():
-                line = raw_line.strip()
-                if not line:
-                    continue
-                if "|" in line:
-                    parts = [p.strip() for p in line.split("|")]
-                    if len(parts) >= 2 and parts[0] and parts[1]:
-                        vocab_data[lvl][chap].append(
-                            {
-                                "english": parts[0],
-                                "german": parts[1],
-                                "example_de": parts[2] if len(parts) > 2 else "",
-                                "example_en": parts[3] if len(parts) > 3 else "",
-                            }
-                        )
-                        added += 1
-                elif "-" in line:
-                    eng_part, ger_part = line.split("-", 1)
-                    if eng_part.strip() and ger_part.strip():
-                        vocab_data[lvl][chap].append(
-                            {
-                                "english": eng_part.strip(),
-                                "german": ger_part.strip(),
-                                "example_de": "",
-                                "example_en": "",
-                            }
-                        )
-                        added += 1
-            if added:
-                save_vocab(vocab_data)
-                st.success(f"Successfully imported {added} words!")
-            else:
-                st.warning("No valid lines found. Check the separator format ('-' or '|').")
-
-st.markdown(
-    '<div class="corner-decor" style="margin-top:1rem;"><span>📘 📙</span><span>Study Mode</span><span>📗 📕</span></div>',
-    unsafe_allow_html=True,
-)
