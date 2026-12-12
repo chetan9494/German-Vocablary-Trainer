@@ -1,0 +1,831 @@
+{
+    "A1": {
+        "ch 1": [
+            {
+                "english": "Bulgarian",
+                "german": "Bulgarisch."
+            },
+            {
+                "english": "German",
+                "german": "Deutsch."
+            },
+            {
+                "english": "English",
+                "german": "Englisch."
+            },
+            {
+                "english": "Good",
+                "german": "Gut."
+            },
+            {
+                "english": "Good day",
+                "german": "Guten Tag."
+            },
+            {
+                "english": "Indonesian",
+                "german": "Indonesisch."
+            },
+            {
+                "english": "International",
+                "german": "International."
+            },
+            {
+                "english": "Italian",
+                "german": "Italienisch."
+            },
+            {
+                "english": "Japanese",
+                "german": "Japanisch."
+            },
+            {
+                "english": "Russian",
+                "german": "Russisch."
+            },
+            {
+                "english": "Serbian",
+                "german": "Serbisch."
+            },
+            {
+                "english": "You (formal)",
+                "german": "Sie."
+            },
+            {
+                "english": "Turkish",
+                "german": "Türkisch."
+            },
+            {
+                "english": "Hungarian",
+                "german": "Ungarisch."
+            },
+            {
+                "english": "What",
+                "german": "Was."
+            },
+            {
+                "english": "To assign, to match",
+                "german": "Zuordnen."
+            },
+            {
+                "english": "To fit together",
+                "german": "Zusammengehören."
+            },
+            {
+                "english": "Highway",
+                "german": "Die Autobahn."
+            },
+            {
+                "english": "Sandwich",
+                "german": "Das Butterbrot."
+            },
+            {
+                "english": "The",
+                "german": "Das."
+            },
+            {
+                "english": "The",
+                "german": "Der."
+            },
+            {
+                "english": "The",
+                "german": "Die."
+            },
+            {
+                "english": "Bottle",
+                "german": "Die Flasche."
+            },
+            {
+                "english": "Towel",
+                "german": "Das Handtuch."
+            },
+            {
+                "english": "Kindergarten",
+                "german": "Der Kindergarten."
+            },
+            {
+                "english": "Suitcase",
+                "german": "Der Koffer."
+            },
+            {
+                "english": "Sick person",
+                "german": "Der Kranke."
+            },
+            {
+                "english": "Noodle",
+                "german": "Die Nudel."
+            },
+            {
+                "english": "Sausage",
+                "german": "Das Würstchen."
+            },
+            {
+                "english": "Sausage",
+                "german": "Das Würstel."
+            },
+            {
+                "english": "In",
+                "german": "Auf."
+            },
+            {
+                "english": "To be called",
+                "german": "Heißen."
+            },
+            {
+                "english": "Your",
+                "german": "Ihr."
+            },
+            {
+                "english": "In",
+                "german": "In."
+            },
+            {
+                "english": "Spanish",
+                "german": "Spanisch."
+            },
+            {
+                "english": "Language",
+                "german": "Die Sprache."
+            },
+            {
+                "english": "What",
+                "german": "Wie."
+            },
+            {
+                "english": "Word",
+                "german": "Das Wort."
+            },
+            {
+                "english": "Other",
+                "german": "Andere."
+            },
+            {
+                "english": "German",
+                "german": "Deutsch."
+            },
+            {
+                "english": "A",
+                "german": "Ein."
+            },
+            {
+                "english": "To know",
+                "german": "Können."
+            },
+            {
+                "english": "Course poster",
+                "german": "Das Kursplakat."
+            },
+            {
+                "english": "To make",
+                "german": "Machen."
+            },
+            {
+                "english": "To collect",
+                "german": "Sammeln."
+            },
+            {
+                "english": "And",
+                "german": "Und."
+            },
+            {
+                "english": "Also",
+                "german": "Auch."
+            },
+            {
+                "english": "See you soon",
+                "german": "Bis bald."
+            },
+            {
+                "english": "Bye",
+                "german": "Ciao."
+            },
+            {
+                "english": "Thank you",
+                "german": "Danke."
+            },
+            {
+                "english": "The",
+                "german": "Die."
+            },
+            {
+                "english": "You (dative)",
+                "german": "Dir."
+            },
+            {
+                "english": "You",
+                "german": "Du."
+            },
+            {
+                "english": "To be sorry",
+                "german": "Die Entschuldigung."
+            },
+            {
+                "english": "Pretty",
+                "german": "Ganz."
+            },
+            {
+                "english": "To go",
+                "german": "Gehen."
+            },
+            {
+                "english": "Good",
+                "german": "Gut."
+            },
+            {
+                "english": "Hello",
+                "german": "Hallo."
+            },
+            {
+                "english": "To be named",
+                "german": "Heißen."
+            },
+            {
+                "english": "To hear",
+                "german": "Hören."
+            },
+            {
+                "english": "I",
+                "german": "Ich."
+            },
+            {
+                "english": "To read",
+                "german": "Lesen."
+            },
+            {
+                "english": "Person",
+                "german": "Die Person."
+            },
+            {
+                "english": "Very",
+                "german": "Sehr."
+            },
+            {
+                "english": "To be",
+                "german": "Sein."
+            },
+            {
+                "english": "Bye",
+                "german": "Tschüs."
+            },
+            {
+                "english": "Who",
+                "german": "Wer."
+            },
+            {
+                "english": "Situation",
+                "german": "Die Situation."
+            },
+            {
+                "english": "To play",
+                "german": "Spielen."
+            },
+            {
+                "english": "Well",
+                "german": "known - Bekannt."
+            },
+            {
+                "english": "Name",
+                "german": "Der Name."
+            },
+            {
+                "english": "Or",
+                "german": "Oder."
+            },
+            {
+                "english": "Goodbye",
+                "german": "Auf Wiedersehen."
+            },
+            {
+                "english": "This",
+                "german": "Das."
+            },
+            {
+                "english": "It is",
+                "german": "Ist."
+            },
+            {
+                "english": "Mrs / Ms",
+                "german": "Frau."
+            },
+            {
+                "english": "Good night",
+                "german": "Gute Nacht."
+            },
+            {
+                "english": "Good morning",
+                "german": "Guten Morgen."
+            },
+            {
+                "english": "Mr",
+                "german": "Herr."
+            },
+            {
+                "english": "You (formal, dative)",
+                "german": "Ihnen."
+            },
+            {
+                "english": "My",
+                "german": "Mein."
+            },
+            {
+                "english": "Formal",
+                "german": "Formell."
+            },
+            {
+                "english": "Informal",
+                "german": "Informell."
+            },
+            {
+                "english": "Last name",
+                "german": "Der Nachname."
+            },
+            {
+                "english": "Personal pronoun",
+                "german": "Das Personalpronomen."
+            },
+            {
+                "english": "Verb",
+                "german": "Das Verb."
+            },
+            {
+                "english": "First name",
+                "german": "Der Vorname."
+            },
+            {
+                "english": "Answer",
+                "german": "Die Antwort."
+            },
+            {
+                "english": "From",
+                "german": "Aus."
+            },
+            {
+                "english": "Germany",
+                "german": "Deutschland."
+            },
+            {
+                "english": "In",
+                "german": "In."
+            },
+            {
+                "english": "To come",
+                "german": "Kommen."
+            },
+            {
+                "english": "Travel guide (male)",
+                "german": "Der Reiseführer."
+            },
+            {
+                "english": "Travel guide (female)",
+                "german": "Die Reiseführerin."
+            },
+            {
+                "english": "To speak",
+                "german": "Sprechen."
+            },
+            {
+                "english": "Telephone",
+                "german": "Das Telefon."
+            },
+            {
+                "english": "Which",
+                "german": "Welche."
+            },
+            {
+                "english": "Where",
+                "german": "Wo."
+            },
+            {
+                "english": "From where",
+                "german": "Woher."
+            },
+            {
+                "english": "To live",
+                "german": "Wohnen."
+            },
+            {
+                "english": "Declarative sentence",
+                "german": "Der Aussagesatz."
+            },
+            {
+                "english": "The",
+                "german": "Den."
+            },
+            {
+                "english": "Interview",
+                "german": "Das Interview."
+            },
+            {
+                "english": "To vary",
+                "german": "Variieren."
+            },
+            {
+                "english": "W",
+                "german": "question - Die W-Frage."
+            },
+            {
+                "english": "He",
+                "german": "Er."
+            },
+            {
+                "english": "To complete",
+                "german": "Ergänzen."
+            },
+            {
+                "english": "She",
+                "german": "Sie."
+            },
+            {
+                "english": "To note",
+                "german": "Notieren."
+            },
+            {
+                "english": "Like",
+                "german": "Wie."
+            },
+            {
+                "english": "Two",
+                "german": "Zwei."
+            },
+            {
+                "english": "Partner (male)",
+                "german": "Der Partner."
+            },
+            {
+                "english": "Partner (female)",
+                "german": "Die Partnerin."
+            },
+            {
+                "english": "To guess",
+                "german": "Raten."
+            },
+            {
+                "english": "To introduce",
+                "german": "Vorstellen."
+            },
+            {
+                "english": "Eight",
+                "german": "Acht."
+            },
+            {
+                "english": "Eighteen",
+                "german": "Achtzehn."
+            },
+            {
+                "english": "Letter",
+                "german": "Der Buchstabe."
+            },
+            {
+                "english": "Then",
+                "german": "Dann."
+            },
+            {
+                "english": "Three",
+                "german": "Drei."
+            },
+            {
+                "english": "Thirteen",
+                "german": "Dreizehn."
+            },
+            {
+                "english": "One",
+                "german": "Eins."
+            },
+            {
+                "english": "Eleven",
+                "german": "Elf."
+            },
+            {
+                "english": "Five",
+                "german": "Fünf."
+            },
+            {
+                "english": "Fifteen",
+                "german": "Fünfzehn."
+            },
+            {
+                "english": "Loud",
+                "german": "Laut."
+            },
+            {
+                "english": "To speak along",
+                "german": "Mitsprechen."
+            },
+            {
+                "english": "Nine",
+                "german": "Neun."
+            },
+            {
+                "english": "Nineteen",
+                "german": "Neunzehn."
+            },
+            {
+                "english": "Zero",
+                "german": "Null."
+            },
+            {
+                "english": "Six",
+                "german": "Sechs."
+            },
+            {
+                "english": "Sixteen",
+                "german": "Sechzehn."
+            },
+            {
+                "english": "Seven",
+                "german": "Sieben."
+            },
+            {
+                "english": "Seventeen",
+                "german": "Siebzehn."
+            },
+            {
+                "english": "Four",
+                "german": "Vier."
+            },
+            {
+                "english": "Fourteen",
+                "german": "Vierzehn."
+            },
+            {
+                "english": "Number",
+                "german": "Die Zahl."
+            },
+            {
+                "english": "Ten",
+                "german": "Zehn."
+            },
+            {
+                "english": "Twenty",
+                "german": "Zwanzig."
+            },
+            {
+                "english": "Twelve",
+                "german": "Zwölf."
+            },
+            {
+                "english": "Mobile phone number",
+                "german": "Die Handynummer."
+            },
+            {
+                "english": "Your",
+                "german": "Dein."
+            },
+            {
+                "english": "To ask",
+                "german": "Fragen."
+            },
+            {
+                "english": "About",
+                "german": "Nach."
+            },
+            {
+                "english": "Telephone number",
+                "german": "Die Telefonnummer."
+            },
+            {
+                "english": "Alphabet",
+                "german": "Das Alphabet."
+            },
+            {
+                "english": "To read along",
+                "german": "Mitlesen."
+            },
+            {
+                "english": "At first",
+                "german": "Zuerst."
+            },
+            {
+                "english": "Email address",
+                "german": "Die E-Mail-Adresse."
+            },
+            {
+                "english": "Conversation",
+                "german": "Das Gespräch."
+            },
+            {
+                "english": "One",
+                "german": "Man."
+            },
+            {
+                "english": "Minus",
+                "german": "Minus."
+            },
+            {
+                "english": "Period",
+                "german": "Der Punkt."
+            },
+            {
+                "english": "To say",
+                "german": "Sagen."
+            },
+            {
+                "english": "To write",
+                "german": "Schreiben."
+            },
+            {
+                "english": "Underscore",
+                "german": "Der Unterstrich."
+            },
+            {
+                "english": "Please",
+                "german": "Bitte."
+            },
+            {
+                "english": "To spell",
+                "german": "Buchstabieren."
+            },
+            {
+                "english": "Dialogue",
+                "german": "Der Dialog."
+            },
+            {
+                "english": "A little",
+                "german": "Ein bisschen."
+            },
+            {
+                "english": "Slow",
+                "german": "Langsam."
+            },
+            {
+                "english": "Not",
+                "german": "Nicht."
+            },
+            {
+                "english": "Once more",
+                "german": "Noch einmal."
+            },
+            {
+                "english": "To understand",
+                "german": "Verstehen."
+            },
+            {
+                "english": "Algeria",
+                "german": "Algerien."
+            },
+            {
+                "english": "Arabic",
+                "german": "Arabisch."
+            },
+            {
+                "english": "Brazil",
+                "german": "Brasilien."
+            },
+            {
+                "english": "French",
+                "german": "Französisch."
+            },
+            {
+                "english": "Japan",
+                "german": "Japan."
+            },
+            {
+                "english": "Country",
+                "german": "Das Land."
+            },
+            {
+                "english": "To learn",
+                "german": "Lernen."
+            },
+            {
+                "english": "Austria",
+                "german": "Österreich."
+            },
+            {
+                "english": "Portuguese",
+                "german": "Portugiesisch."
+            },
+            {
+                "english": "Switzerland",
+                "german": "Die Schweiz."
+            },
+            {
+                "english": "They",
+                "german": "Sie."
+            },
+            {
+                "english": "Table",
+                "german": "Die Tabelle."
+            },
+            {
+                "english": "USA",
+                "german": "Die USA."
+            },
+            {
+                "english": "France",
+                "german": "Frankreich."
+            },
+            {
+                "english": "Greece",
+                "german": "Griechenland."
+            },
+            {
+                "english": "Italy",
+                "german": "Italien."
+            },
+            {
+                "english": "Mexico",
+                "german": "Mexiko."
+            },
+            {
+                "english": "Portugal",
+                "german": "Portugal."
+            },
+            {
+                "english": "Thailand",
+                "german": "Thailand."
+            },
+            {
+                "english": "Poland",
+                "german": "Polen."
+            },
+            {
+                "english": "Polish",
+                "german": "Polnisch."
+            },
+            {
+                "english": "Raetho",
+                "german": "Romanic - Rätoromanisch."
+            },
+            {
+                "english": "Russia",
+                "german": "Russland."
+            },
+            {
+                "english": "Spain",
+                "german": "Spanien."
+            },
+            {
+                "english": "Turkey",
+                "german": "Die Türkei."
+            },
+            {
+                "english": "Ukraine",
+                "german": "Die Ukraine."
+            },
+            {
+                "english": "As",
+                "german": "Zu."
+            },
+            {
+                "english": "Pair",
+                "german": "Zweit."
+            },
+            {
+                "english": "Short",
+                "german": "Kurz."
+            },
+            {
+                "english": "City",
+                "german": "Die Stadt."
+            },
+            {
+                "english": "Text",
+                "german": "Der Text."
+            },
+            {
+                "english": "Condition",
+                "german": "Das Befinden."
+            },
+            {
+                "english": "Upon",
+                "german": "Darauf."
+            },
+            {
+                "english": "Grammar",
+                "german": "Die Grammatik."
+            },
+            {
+                "english": "To greet",
+                "german": "Grüßen."
+            },
+            {
+                "english": "To react",
+                "german": "Reagieren."
+            },
+            {
+                "english": "Useful phrases",
+                "german": "Das Redemittel."
+            },
+            {
+                "english": "Subject",
+                "german": "Das Subjekt."
+            },
+            {
+                "english": "About",
+                "german": "Über."
+            },
+            {
+                "english": "To say goodbye",
+                "german": "Verabschieden."
+            },
+            {
+                "english": "W",
+                "german": "word - Das W-Wort."
+            }
+        ]
+    },
+    "A2": {},
+    "B1": {},
+    "B2": {},
+    "C1": {},
+    "C2": {}
+}
