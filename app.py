@@ -101,9 +101,13 @@ def auto_stop_mic_component(idx, actual_idx):
             width: 100%; height: 28px; font-weight: 600;
         ">🎙️ Speak (Auto)</button>
         <script>
-        const btn = document.getElementById('btn-{idx}');
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRecognition) {{
+        (function() {{
+            const btn = document.getElementById('btn-{idx}');
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {{
+                btn.innerText = "Not Supported";
+                return;
+            }}
             const recognition = new SpeechRecognition();
             recognition.lang = 'de-DE';
             recognition.interimResults = false;
@@ -117,26 +121,27 @@ def auto_stop_mic_component(idx, actual_idx):
             recognition.onresult = (event) => {{
                 const transcript = event.results[0][0].transcript;
                 btn.innerText = "Processing...";
-                btn.style.background = "#2ECC71";
+                btn.style.backgroundColor = "#2ECC71";
 
-                const url = new URL(window.location.href);
+                const url = new URL(window.parent.location.href);
                 url.searchParams.set('spoken_word', encodeURIComponent(transcript));
                 url.searchParams.set('spoken_idx', '{actual_idx}');
-                window.history.pushState({{}}, '', url);
-                window.location.reload();
+                window.parent.history.replaceState({{}}, '', url.toString());
+                window.parent.location.reload();
             }};
 
             recognition.onerror = () => {{
-                btn.innerText = "Error. Click again.";
+                btn.innerText = "Error. Retry";
+                btn.style.backgroundColor = "#E74C3C";
                 setTimeout(() => {{
                     btn.innerText = "🎙️ Speak (Auto)";
-                    btn.style.background = "{PRIMARY_COLOR}";
+                    btn.style.backgroundColor = "{PRIMARY_COLOR}";
                 }}, 2000);
             }};
 
             recognition.onend = () => {{
                 btn.innerText = "🎙️ Speak (Auto)";
-                btn.style.background = "{PRIMARY_COLOR}";
+                btn.style.backgroundColor = "{PRIMARY_COLOR}";
             }};
 
             btn.onclick = () => {{
@@ -146,13 +151,10 @@ def auto_stop_mic_component(idx, actual_idx):
                     console.log("Recognition busy or not allowed");
                 }}
             }};
-        }} else {{
-            btn.innerText = "Not Supported";
-        }}
+        }})();
         </script>
         """,
         height=32,
-        key=f"auto_mic_{idx}",
     )
 
 
@@ -349,7 +351,10 @@ if spoken_word_param and spoken_idx_param:
         st.session_state["pending_spoken_word"] = (parsed_idx, decoded_word)
     except ValueError:
         pass
-    st.query_params.clear()
+    if "spoken_word" in st.query_params:
+        del st.query_params["spoken_word"]
+    if "spoken_idx" in st.query_params:
+        del st.query_params["spoken_idx"]
     st.rerun()
 
 
@@ -623,7 +628,6 @@ elif screen == "PracticeScreen":
     end_idx = min(start_idx + PAGE_SIZE, total_items)
     page_words = words[start_idx:end_idx]
 
-    # Handle Pending Spoken Word from URL Sync
     if "pending_spoken_word" in st.session_state:
         spoken_idx, spoken_text = st.session_state.pop("pending_spoken_word")
         target_item = words[spoken_idx] if 0 <= spoken_idx < total_items else None
