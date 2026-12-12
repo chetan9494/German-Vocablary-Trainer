@@ -88,7 +88,7 @@ CUSTOM_CSS = (
 )
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
-# --- Auto-Stop Web Speech API HTML Component ---
+# --- Auto-Stop Web Speech API HTML Component (Smooth Query Sync Without Full Reload) ---
 
 
 def auto_stop_mic_component(idx, actual_idx):
@@ -99,7 +99,7 @@ def auto_stop_mic_component(idx, actual_idx):
             color: white; border: none; padding: 4px 8px;
             border-radius: 5px; cursor: pointer; font-family: sans-serif; font-size: 13px;
             width: 100%; height: 28px; font-weight: 600;
-        ">🎙️ Speak (Auto)</button>
+        ">🎙️ Speak</button>
         <script>
         (function() {{
             const btn = document.getElementById('btn-{idx}');
@@ -120,27 +120,29 @@ def auto_stop_mic_component(idx, actual_idx):
 
             recognition.onresult = (event) => {{
                 const transcript = event.results[0][0].transcript;
-                btn.innerText = "Processing...";
+                try {{ recognition.stop(); }} catch(e) {{}}
+                btn.innerText = "✓ Checked";
                 btn.style.backgroundColor = "#2ECC71";
 
                 const url = new URL(window.parent.location.href);
-                url.searchParams.set('spoken_word', encodeURIComponent(transcript));
+                url.searchParams.set('spoken_word', transcript);
                 url.searchParams.set('spoken_idx', '{actual_idx}');
                 window.parent.history.replaceState({{}}, '', url.toString());
-                window.parent.location.reload();
+                window.parent.dispatchEvent(new PopStateEvent('popstate'));
             }};
 
             recognition.onerror = () => {{
-                btn.innerText = "Error. Retry";
+                try {{ recognition.stop(); }} catch(e) {{}}
+                btn.innerText = "Retry";
                 btn.style.backgroundColor = "#E74C3C";
                 setTimeout(() => {{
-                    btn.innerText = "🎙️ Speak (Auto)";
+                    btn.innerText = "🎙️ Speak";
                     btn.style.backgroundColor = "{PRIMARY_COLOR}";
-                }}, 2000);
+                }}, 1500);
             }};
 
             recognition.onend = () => {{
-                btn.innerText = "🎙️ Speak (Auto)";
+                btn.innerText = "🎙️ Speak";
                 btn.style.backgroundColor = "{PRIMARY_COLOR}";
             }};
 
@@ -148,7 +150,7 @@ def auto_stop_mic_component(idx, actual_idx):
                 try {{
                     recognition.start();
                 }} catch(err) {{
-                    console.log("Recognition busy or not allowed");
+                    try {{ recognition.stop(); }} catch(e) {{}}
                 }}
             }};
         }})();
@@ -613,7 +615,7 @@ elif screen == "PracticeScreen":
         st.markdown(f"### 🎯 Interactive Practice — {lvl}: {chap}")
         st.caption(
             f"Page {st.session_state.current_page + 1} of {total_pages} ({PAGE_SIZE} words/page). "
-            "Type German word, or click the mic button to speak (it stops automatically)."
+            "Type German word, or click Speak to pronounce (stops automatically)."
         )
     with top_r:
         if st.button("⬅ Back to Menu", use_container_width=True):
