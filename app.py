@@ -48,7 +48,7 @@ CUSTOM_CSS = (
     ".corner-decor { display: flex; justify-content: space-between; align-items: center; "
     "font-size: 1.25rem; opacity: 0.85; margin-bottom: 0.4rem; user-select: none; }"
     f".practice-card {{ background-color: {CARD_BG}; border: 1px solid #D1CFC7; "
-    "border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; "
+    "border-radius: 10px; padding: 10px 14px; margin-bottom: 3px; "
     "box-shadow: 0 2px 5px rgba(44, 62, 80, 0.04); "
     "transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }}"
     f".practice-card:hover {{ border-color: {ACCENT_COLOR}; "
@@ -404,7 +404,7 @@ elif screen == "LevelMenuScreen":
             st.rerun()
 
 # ==============================================================================
-# SCREEN 5: PracticeScreen (Full-List InteractivePracticeRow Layout)
+# SCREEN 5: PracticeScreen (Paginated 20 Words / Page InteractivePracticeRow Layout)
 # ==============================================================================
 
 elif screen == "PracticeScreen":
@@ -412,12 +412,19 @@ elif screen == "PracticeScreen":
     chap = st.session_state.selected_chapter
     words = vocab_data.get(lvl, {}).get(chap, [])
 
+    if "current_page" not in st.session_state:
+        st.session_state.current_page = 0
+
+    PAGE_SIZE = 20
+    total_items = len(words)
+    total_pages = (total_items + PAGE_SIZE - 1) // PAGE_SIZE if total_items > 0 else 1
+
     top_l, top_r = st.columns([4, 1.2])
     with top_l:
         st.markdown(f"### 🎯 Interactive Practice — {lvl}: {chap}")
         st.caption(
-            "All English meanings are listed below. Type the German word directly into each box, "
-            "or use 👁️ (Reveal), 👄 (Pronounce), and 🎙️ (Speak)."
+            f"Showing page {st.session_state.current_page + 1} of {total_pages} ({PAGE_SIZE} words per page). "
+            "Type the German word, or use 👁️ (Reveal), 👄 (Pronounce), and 🎙️ (Speak)."
         )
     with top_r:
         if st.button("⬅ Back to Menu", use_container_width=True):
@@ -428,17 +435,21 @@ elif screen == "PracticeScreen":
         st.warning("This chapter has no words yet. Go to 'Add / Bulk Import Vocabulary' first.")
         st.stop()
 
-    bar1, bar2, bar3, bar4 = st.columns([1.6, 1.2, 1.2, 1.5])
+    bar1, bar2, bar3, bar4 = st.columns([1.6, 1.1, 1.1, 1.3])
     with bar1:
         show_examples = st.checkbox("Show Example Sentences", value=True, key=f"show_ex_{lvl}_{chap}")
     with bar2:
-        if st.button("👁️ Reveal All", use_container_width=True):
-            for idx, item in enumerate(words):
-                st.session_state[f"ans_{lvl}_{chap}_{idx}"] = item["german"]
+        if st.button("👁️ Reveal Page", use_container_width=True):
+            start_i = st.session_state.current_page * PAGE_SIZE
+            end_i = min(start_i + PAGE_SIZE, total_items)
+            for idx in range(start_i, end_i):
+                st.session_state[f"ans_{lvl}_{chap}_{idx}"] = words[idx]["german"]
             st.rerun()
     with bar3:
-        if st.button("🔄 Clear All", use_container_width=True):
-            for idx in range(len(words)):
+        if st.button("🔄 Clear Page", use_container_width=True):
+            start_i = st.session_state.current_page * PAGE_SIZE
+            end_i = min(start_i + PAGE_SIZE, total_items)
+            for idx in range(start_i, end_i):
                 st.session_state[f"ans_{lvl}_{chap}_{idx}"] = ""
             st.session_state.active_audio = None
             st.session_state.active_mic_idx = None
@@ -449,10 +460,15 @@ elif screen == "PracticeScreen":
         st.info(f"🔊 Pronouncing: **{audio_label}**")
         st.audio(get_tts_audio(audio_text, lang="de"), format="audio/mp3", autoplay=True)
 
+    start_idx = st.session_state.current_page * PAGE_SIZE
+    end_idx = min(start_idx + PAGE_SIZE, total_items)
+    page_words = words[start_idx:end_idx]
+
     correct_count = 0
 
-    for idx, item in enumerate(words):
-        input_key = f"ans_{lvl}_{chap}_{idx}"
+    for offset, item in enumerate(page_words):
+        actual_idx = start_idx + offset
+        input_key = f"ans_{lvl}_{chap}_{actual_idx}"
         if input_key not in st.session_state:
             st.session_state[input_key] = ""
 
@@ -461,7 +477,7 @@ elif screen == "PracticeScreen":
             c_eng, c_inp, c_stat, c_eye, c_lip, c_mic = st.columns([2.2, 3.0, 0.5, 0.65, 0.65, 0.65])
 
             with c_eng:
-                st.markdown(f"<div class='eng-word-label'>{idx + 1}. {item['english']}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='eng-word-label'>{actual_idx + 1}. {item['english']}</div>", unsafe_allow_html=True)
 
             with c_inp:
                 user_val = st.text_input(
@@ -490,19 +506,19 @@ elif screen == "PracticeScreen":
                     st.markdown("<div style='height:34px;'></div>", unsafe_allow_html=True)
 
             with c_eye:
-                if st.button("👁️", key=f"eye_{lvl}_{chap}_{idx}", help="Reveal German answer", use_container_width=True):
+                if st.button("👁️", key=f"eye_{lvl}_{chap}_{actual_idx}", help="Reveal German answer", use_container_width=True):
                     st.session_state[input_key] = item["german"]
                     st.rerun()
 
             with c_lip:
-                if st.button("👄", key=f"lip_{lvl}_{chap}_{idx}", help="Pronounce German word", use_container_width=True):
+                if st.button("👄", key=f"lip_{lvl}_{chap}_{actual_idx}", help="Pronounce German word", use_container_width=True):
                     st.session_state.active_audio = (item["german"], item["german"])
                     st.rerun()
 
             with c_mic:
-                if st.button("🎙️", key=f"mic_{lvl}_{chap}_{idx}", help="Voice pronunciation check", use_container_width=True):
+                if st.button("🎙️", key=f"mic_{lvl}_{chap}_{actual_idx}", help="Voice pronunciation check", use_container_width=True):
                     st.session_state.active_mic_idx = (
-                        None if st.session_state.active_mic_idx == idx else idx
+                        None if st.session_state.active_mic_idx == actual_idx else actual_idx
                     )
                     st.rerun()
 
@@ -513,14 +529,14 @@ elif screen == "PracticeScreen":
                 if item.get("example_en"):
                     ex_parts.append(f"🇬🇧 {item['example_en']}")
                 st.markdown(
-                    f"<div class='example-subtext'>{' &nbsp;|&nbsp; '.join(ex_parts)}</div>",
+                    f"<div class='example-subtext'>{'  |  '.join(ex_parts)}</div>",
                     unsafe_allow_html=True,
                 )
 
-            if st.session_state.active_mic_idx == idx:
+            if st.session_state.active_mic_idx == actual_idx:
                 audio_clip = st.audio_input(
                     f"Speak '{item['german']}' in German",
-                    key=f"rec_{lvl}_{chap}_{idx}",
+                    key=f"rec_{lvl}_{chap}_{actual_idx}",
                 )
                 if audio_clip is not None:
                     try:
@@ -540,7 +556,28 @@ elif screen == "PracticeScreen":
             st.markdown("</div>", unsafe_allow_html=True)
 
     with bar4:
-        st.metric("Score", f"{correct_count} / {len(words)}")
+        st.metric("Score (Page)", f"{correct_count} / {len(page_words)}")
+
+    # Pagination navigation bar
+    st.markdown("---")
+    p_cols = st.columns([1.5, 3, 1.5])
+    with p_cols[0]:
+        if st.session_state.current_page > 0:
+            if st.button("⬅️ Previous Page", use_container_width=True):
+                st.session_state.current_page -= 1
+                st.rerun()
+    with p_cols[1]:
+        st.markdown(f"<div style='text-align:center;'>Page <b>{st.session_state.current_page + 1}</b> of <b>{total_pages}</b></div>", unsafe_allow_html=True)
+    with p_cols[2]:
+        if st.session_state.current_page < total_pages - 1:
+            if st.button("Next Page ➡️", use_container_width=True):
+                st.session_state.current_page += 1
+                st.rerun()
+
+    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+    if st.button("⬅ Back to Menu", key="back_from_practice_bottom", use_container_width=True):
+        go_to("LevelMenuScreen")
+        st.rerun()
 
 # ==============================================================================
 # SCREEN 6: VocabListScreen
@@ -572,7 +609,7 @@ elif screen == "VocabListScreen":
             c1, c2, c3, c4 = st.columns([3.5, 0.7, 0.7, 0.7])
             with c1:
                 st.markdown(
-                    f"**{idx + 1}. {item['english']}** &nbsp;→&nbsp; "
+                    f"**{idx + 1}. {item['english']}**  →  "
                     f"<span style='color:{ACCENT_COLOR}; font-weight:700; font-size:1.1rem;'>{item['german']}</span>",
                     unsafe_allow_html=True,
                 )
