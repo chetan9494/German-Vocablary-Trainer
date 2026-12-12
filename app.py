@@ -231,7 +231,7 @@ def generate_chapter_pdf(level, chapter, word_list):
     buf.seek(0)
     return buf.read()
 
-# --- Session State & URL Query Sync (Browser Back Support) ---
+# --- Session State & URL Query Sync (Auto-Refresh on Browser Back/Forward) ---
 
 if "vocab_data" not in st.session_state:
     st.session_state.vocab_data = load_vocab()
@@ -284,11 +284,12 @@ def read_url_params():
 
         if qp_page and qp_page.isdigit():
             st.session_state.current_page = max(0, int(qp_page))
+        elif qp_screen != "PracticeScreen":
+            st.session_state.current_page = 0
 
         st.session_state.screen = qp_screen
 
 
-# Sync browser URL changes (when user clicks browser Back / Forward) into session_state
 _qp_screen = st.query_params.get("screen")
 _qp_level = st.query_params.get("level")
 _qp_chapter = st.query_params.get("chapter")
@@ -303,6 +304,8 @@ if _qp_screen in SCREENS and (
     read_url_params()
     st.session_state.active_audio = None
     st.session_state.active_mic_idx = None
+    sync_url_params()
+    st.rerun()
 else:
     sync_url_params()
 
