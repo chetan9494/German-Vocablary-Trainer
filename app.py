@@ -32,7 +32,7 @@ TEXT_COLOR = "#2C3E50"
 DATA_FILE = "vocab_data.json"
 LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
 
-# --- Custom CSS ---
+# --- Custom CSS (Ultra Compact) ---
 
 CUSTOM_CSS = (
     "<style>"
@@ -41,31 +41,31 @@ CUSTOM_CSS = (
     f"linear-gradient(to bottom, {GRID_LINE} 1px, transparent 1px); "
     f"background-size: 80px 80px; color: {TEXT_COLOR}; font-family: 'Segoe UI', sans-serif; }}"
     f".block-container {{ max-width: 1050px !important; background-color: {BG_COLOR}; "
-    "border: 1px solid #D1CFC7; border-radius: 16px; "
-    "padding: 2.2rem 2.6rem 2.8rem 2.6rem !important; "
-    "margin-top: 1.5rem !important; margin-bottom: 2rem !important; "
-    "box-shadow: 0 8px 24px rgba(44, 62, 80, 0.08); }}"
+    "border: 1px solid #D1CFC7; border-radius: 12px; "
+    "padding: 1.5rem 2rem 1.5rem 2rem !important; "
+    "margin-top: 1rem !important; margin-bottom: 1rem !important; "
+    "box-shadow: 0 4px 12px rgba(44, 62, 80, 0.05); }}"
     ".corner-decor { display: flex; justify-content: space-between; align-items: center; "
-    "font-size: 1.25rem; opacity: 0.85; margin-bottom: 0.4rem; user-select: none; }"
+    "font-size: 1.15rem; opacity: 0.85; margin-bottom: 0.2rem; user-select: none; }"
     f".practice-card {{ background-color: {CARD_BG}; border: 1px solid #D1CFC7; "
     "border-radius: 4px; padding: 2px 8px; margin-bottom: 1px; "
-    "box-shadow: 0 2px 5px rgba(44, 62, 80, 0.04); "
-    "transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }}"
-    f".practice-card:hover {{ border-color: {ACCENT_COLOR}; "
-    "box-shadow: 0 4px 12px rgba(44, 62, 80, 0.09); }}"
-    f".eng-word-label {{ font-size: 1.12rem; font-weight: 700; color: {PRIMARY_COLOR}; padding-top: 6px; }}"
-    f".example-subtext {{ font-size: 0.88rem; color: #5D6D7E; background-color: #F9F8F6; "
-    f"border-left: 3px solid {ACCENT_COLOR}; padding: 6px 10px; border-radius: 5px; margin-top: 6px; }}"
+    "box-shadow: 0 1px 2px rgba(44, 62, 80, 0.03); "
+    "transition: transform 0.1s ease, border-color 0.1s ease; }}"
+    f".practice-card:hover {{ border-color: {ACCENT_COLOR}; }}"
+    f".eng-word-label {{ font-size: 1rem; font-weight: 700; color: {PRIMARY_COLOR}; display: flex; align-items: center; }}"
+    f".example-subtext {{ font-size: 0.8rem; color: #5D6D7E; background-color: #F9F8F6; "
+    f"border-left: 2px solid {ACCENT_COLOR}; padding: 1px 6px; border-radius: 2px; margin-top: 1px; margin-bottom: 1px; }}"
     ".stButton > button { display: inline-flex !important; align-items: center !important; "
     "justify-content: center !important; text-align: center !important; "
-    "border-radius: 8px !important; font-weight: 600 !important; "
-    "font-family: 'Segoe UI Emoji', 'Segoe UI', sans-serif !important; "
-    "transition: all 0.15s ease !important; }"
+    "padding: 4px 10px !important; border-radius: 6px !important; font-weight: 600 !important; "
+    "font-size: 0.9rem !important; font-family: 'Segoe UI Emoji', 'Segoe UI', sans-serif !important; "
+    "transition: all 0.1s ease !important; }"
     f".stTextInput > div > div > input {{ background-color: #F9F8F6 !important; color: {TEXT_COLOR} !important; "
-    "border: 1px solid #D1CFC7 !important; border-radius: 8px !important; "
-    "font-size: 1.05rem !important; padding: 8px 12px !important; }}"
+    "border: 1px solid #D1CFC7 !important; border-radius: 4px !important; "
+    "font-size: 0.95rem !important; padding: 3px 8px !important; height: auto !important; min-height: 28px !important; }}"
     f".stTextInput > div > div > input:focus {{ border-color: {ACCENT_COLOR} !important; "
-    "box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.18) !important; }}"
+    "box-shadow: 0 0 0 1px rgba(52, 152, 219, 0.18) !important; }}"
+    "[data-testid='column'] { padding: 0 4px !important; }"
     "</style>"
 )
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -255,14 +255,14 @@ screen = st.session_state.screen
 # ==============================================================================
 
 if screen == "TitleScreen":
-    st.markdown("<div style='height: 70px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 40px;'></div>", unsafe_allow_html=True)
     st.markdown(
-        f"<h1 style='text-align:center; color:{PRIMARY_COLOR}; font-size:2.6rem; font-weight:800;'>"
+        f"<h1 style='text-align:center; color:{PRIMARY_COLOR}; font-size:2.2rem; font-weight:800;'>"
         "German Vocabulary Practice</h1>",
         unsafe_allow_html=True,
     )
     st.markdown(
-        f"<p style='text-align:center; color:{SECONDARY_COLOR}; font-size:1.05rem; margin-bottom:40px;'>"
+        f"<p style='text-align:center; color:{SECONDARY_COLOR}; font-size:1rem; margin-bottom:30px;'>"
         "Interactive CEFR Level & Chapter Trainer with Audio Pronunciation & Live Practice</p>",
         unsafe_allow_html=True,
     )
@@ -271,7 +271,7 @@ if screen == "TitleScreen":
         if st.button("START PRACTICE", type="primary", use_container_width=True):
             go_to("LevelScreen")
             st.rerun()
-    st.markdown("<div style='height: 70px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 40px;'></div>", unsafe_allow_html=True)
 
 # ==============================================================================
 # SCREEN 2: LevelScreen
@@ -279,7 +279,7 @@ if screen == "TitleScreen":
 
 elif screen == "LevelScreen":
     st.markdown(
-        f"<h2 style='text-align:center; color:{PRIMARY_COLOR}; margin-bottom:24px;'>Select a Level</h2>",
+        f"<h2 style='text-align:center; color:{PRIMARY_COLOR}; margin-bottom:16px;'>Select a Level</h2>",
         unsafe_allow_html=True,
     )
     for lvl in LEVELS:
@@ -290,7 +290,7 @@ elif screen == "LevelScreen":
                 go_to("ChapterScreen", level=lvl)
                 st.rerun()
 
-    st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
     col_l, col_c, col_r = st.columns([2.3, 1, 2.3])
     with col_c:
         if st.button("Back", key="back_to_title", use_container_width=True):
@@ -304,7 +304,7 @@ elif screen == "LevelScreen":
 elif screen == "ChapterScreen":
     lvl = st.session_state.selected_level
     st.markdown(
-        f"<h2 style='text-align:center; color:{PRIMARY_COLOR}; margin-bottom:20px;'>Chapters: {lvl}</h2>",
+        f"<h2 style='text-align:center; color:{PRIMARY_COLOR}; margin-bottom:16px;'>Chapters: {lvl}</h2>",
         unsafe_allow_html=True,
     )
 
@@ -348,7 +348,7 @@ elif screen == "ChapterScreen":
                     st.success(f"Chapter '{clean_name}' added!")
                     st.rerun()
 
-    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
     col_l, col_c, col_r = st.columns([2.3, 1, 2.3])
     with col_c:
         if st.button("Back", key="back_to_levels", use_container_width=True):
@@ -365,11 +365,11 @@ elif screen == "LevelMenuScreen":
     words = vocab_data.get(lvl, {}).get(chap, [])
 
     st.markdown(
-        f"<h2 style='text-align:center; color:{PRIMARY_COLOR}; margin-bottom:6px;'>{lvl} — {chap}</h2>",
+        f"<h2 style='text-align:center; color:{PRIMARY_COLOR}; margin-bottom:4px;'>{lvl} — {chap}</h2>",
         unsafe_allow_html=True,
     )
     st.markdown(
-        f"<p style='text-align:center; color:{SECONDARY_COLOR}; margin-bottom:28px;'>"
+        f"<p style='text-align:center; color:{SECONDARY_COLOR}; margin-bottom:20px;'>"
         f"Total Vocabulary Words: <b>{len(words)}</b></p>",
         unsafe_allow_html=True,
     )
@@ -398,13 +398,13 @@ elif screen == "LevelMenuScreen":
                 use_container_width=True,
             )
 
-        st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
         if st.button("Back to Chapters", use_container_width=True):
             go_to("ChapterScreen")
             st.rerun()
 
 # ==============================================================================
-# SCREEN 5: PracticeScreen (Paginated 20 Words / Page InteractivePracticeRow Layout)
+# SCREEN 5: PracticeScreen
 # ==============================================================================
 
 elif screen == "PracticeScreen":
@@ -474,7 +474,7 @@ elif screen == "PracticeScreen":
 
         with st.container():
             st.markdown('<div class="practice-card">', unsafe_allow_html=True)
-            c_eng, c_inp, c_stat, c_eye, c_lip, c_mic = st.columns([2.2, 3.0, 0.5, 0.65, 0.65, 0.65])
+            c_eng, c_inp, c_stat, c_eye, c_lip, c_mic = st.columns([2.2, 3.0, 0.4, 0.5, 0.5, 0.5])
 
             with c_eng:
                 st.markdown(f"<div class='eng-word-label'>{actual_idx + 1}. {item['english']}</div>", unsafe_allow_html=True)
@@ -494,16 +494,14 @@ elif screen == "PracticeScreen":
             with c_stat:
                 if status == "correct":
                     st.markdown(
-                        f"<div style='text-align:center; font-size:1.5rem; font-weight:800; color:{SUCCESS_COLOR}; padding-top:4px;'>✓</div>",
+                        f"<div style='text-align:center; font-size:1.2rem; font-weight:800; color:{SUCCESS_COLOR};'>✓</div>",
                         unsafe_allow_html=True,
                     )
                 elif status == "wrong":
                     st.markdown(
-                        f"<div style='text-align:center; font-size:1.5rem; font-weight:800; color:{ERROR_COLOR}; padding-top:4px;'>✗</div>",
+                        f"<div style='text-align:center; font-size:1.2rem; font-weight:800; color:{ERROR_COLOR};'>✗</div>",
                         unsafe_allow_html=True,
                     )
-                else:
-                    st.markdown("<div style='height:34px;'></div>", unsafe_allow_html=True)
 
             with c_eye:
                 if st.button("👁️", key=f"eye_{lvl}_{chap}_{actual_idx}", help="Reveal German answer", use_container_width=True):
@@ -573,7 +571,7 @@ elif screen == "PracticeScreen":
         st.session_state.current_page = new_page_idx
         st.rerun()
 
-    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
     if st.button("⬅ Back to Menu", key="back_from_practice_bottom", use_container_width=True):
         go_to("LevelMenuScreen")
         st.rerun()
@@ -605,11 +603,11 @@ elif screen == "VocabListScreen":
     else:
         for idx, item in enumerate(words):
             st.markdown('<div class="practice-card">', unsafe_allow_html=True)
-            c1, c2, c3, c4 = st.columns([3.5, 0.7, 0.7, 0.7])
+            c1, c2, c3, c4 = st.columns([3.5, 0.5, 0.5, 0.5])
             with c1:
                 st.markdown(
                     f"**{idx + 1}. {item['english']}**  →  "
-                    f"<span style='color:{ACCENT_COLOR}; font-weight:700; font-size:1.1rem;'>{item['german']}</span>",
+                    f"<span style='color:{ACCENT_COLOR}; font-weight:700;'>{item['german']}</span>",
                     unsafe_allow_html=True,
                 )
                 if item.get("example_de") or item.get("example_en"):
@@ -685,7 +683,7 @@ elif screen == "AddVocabScreen":
         )
         bulk_text = st.text_area(
             "Vocabulary Lines",
-            height=200,
+            height=150,
             placeholder="Apple - der Apfel\nWater | das Wasser | Ich trinke Wasser. | I drink water.",
         )
         if st.button("Import All Lines", type="primary", use_container_width=True):
@@ -725,6 +723,6 @@ elif screen == "AddVocabScreen":
                 st.warning("No valid lines found. Check the separator format ('-' or '|').")
 
 st.markdown(
-    '<div class="corner-decor" style="margin-top:1.5rem;"><span>📘 📙</span><span>Study Mode</span><span>📗 📕</span></div>',
+    '<div class="corner-decor" style="margin-top:1rem;"><span>📘 📙</span><span>Study Mode</span><span>📗 📕</span></div>',
     unsafe_allow_html=True,
 )
